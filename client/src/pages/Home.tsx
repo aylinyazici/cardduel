@@ -1,78 +1,160 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { RefreshCw, Sparkles, Flame, Star, Moon, Minus, Plus } from "lucide-react";
+import { Sparkles, Minus, Plus, Settings } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import BattleHeader from "@/components/BattleHeader";
 import FantasyCard from "@/components/FantasyCard";
 import BattleProgress from "@/components/BattleProgress";
 import VictoryModal from "@/components/VictoryModal";
+import ImageUploader from "@/components/ImageUploader";
 
-import cardClashLogo from "@assets/generated_images/Card_Clash_compact_header_logo_f574e334.png";
-import elementalDeck from "@assets/generated_images/Elemental_Fire_deck_back_design_d5695981.png";
-import celestialDeck from "@assets/generated_images/Celestial_Oracle_deck_back_design_9a096d88.png";
-import shadowDeck from "@assets/generated_images/Shadow_Realm_deck_back_design_936d16bd.png";
-import arenaBackground from "@assets/generated_images/Fantasy_battle_arena_background_9563a7b9.png";
+import cardClashLogo from "@assets/generated_images/Card_Clash_logo_transparent_ab7979a6.png";
+import deck1 from "@assets/generated_images/Blue_swirl_deck_ornate_gold_be4e3344.png";
+import deck2 from "@assets/generated_images/Red_diamond_deck_ornate_gold_8368f04c.png";
+import deck3 from "@assets/generated_images/Green_leaf_deck_ornate_gold_844e707e.png";
+import woodenBackground from "@assets/generated_images/Wooden_table_background_texture_2e7b66e6.png";
 
 type GameState = "setup" | "searching" | "battle" | "victory";
 
 interface Deck {
   id: string;
   name: string;
-  description: string;
   imageUrl: string;
-  icon: typeof Flame;
 }
 
 const DECKS: Deck[] = [
   {
-    id: "elemental",
-    name: "Elemental Fury",
-    description: "Harness the raw power of fire, water, and earth",
-    imageUrl: elementalDeck,
-    icon: Flame,
+    id: "deck1",
+    name: "Deck 1",
+    imageUrl: deck1,
   },
   {
-    id: "celestial",
-    name: "Celestial Oracle",
-    description: "Channel cosmic energies from the stars above",
-    imageUrl: celestialDeck,
-    icon: Star,
+    id: "deck2",
+    name: "Deck 2",
+    imageUrl: deck2,
   },
   {
-    id: "shadow",
-    name: "Shadow Realm",
-    description: "Embrace the darkness and wield forbidden magic",
-    imageUrl: shadowDeck,
-    icon: Moon,
+    id: "deck3",
+    name: "Deck 3",
+    imageUrl: deck3,
   },
 ];
 
-const ESSENCE_AMOUNTS = [5, 10, 25, 50, 100, 250];
+const BET_AMOUNTS = [5, 10, 25, 50, 100, 250];
 const generatePower = () => Math.floor(Math.random() * 100) + 1;
 
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>("setup");
   const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
-  const [essence, setEssence] = useState(1000);
-  const [currentWager, setCurrentWager] = useState(25);
+  const [credits, setCredits] = useState(1000);
+  const [currentBet, setCurrentBet] = useState(25);
   const [currentRound, setCurrentRound] = useState(0);
   const [totalRounds] = useState(10);
   const [playerWins, setPlayerWins] = useState(0);
   const [opponentWins, setOpponentWins] = useState(0);
-  const [essenceWon, setEssenceWon] = useState(0);
+  const [creditsWon, setCreditsWon] = useState(0);
   const [roundResults, setRoundResults] = useState<Array<{ round: number; playerWon: boolean; roundEarnings: number }>>([]);
   
   const [playerPower, setPlayerPower] = useState<number | null>(null);
   const [opponentPower, setOpponentPower] = useState<number | null>(null);
   const [cardsRevealed, setCardsRevealed] = useState(false);
-  const [roundComplete, setRoundComplete] = useState(false);
   const [showWinAnimation, setShowWinAnimation] = useState(false);
   const [lastRoundEarnings, setLastRoundEarnings] = useState(0);
 
+  // Custom image states
+  const [customLogo, setCustomLogo] = useState<string | null>(null);
+  const [customDeck1, setCustomDeck1] = useState<string | null>(null);
+  const [customDeck2, setCustomDeck2] = useState<string | null>(null);
+  const [customDeck3, setCustomDeck3] = useState<string | null>(null);
+  const [customBackground, setCustomBackground] = useState<string | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  // Load custom images from localStorage on mount
+  useEffect(() => {
+    const savedLogo = localStorage.getItem("customLogo");
+    const savedDeck1 = localStorage.getItem("customDeck1");
+    const savedDeck2 = localStorage.getItem("customDeck2");
+    const savedDeck3 = localStorage.getItem("customDeck3");
+    const savedBackground = localStorage.getItem("customBackground");
+    
+    if (savedLogo) setCustomLogo(savedLogo);
+    if (savedDeck1) setCustomDeck1(savedDeck1);
+    if (savedDeck2) setCustomDeck2(savedDeck2);
+    if (savedDeck3) setCustomDeck3(savedDeck3);
+    if (savedBackground) setCustomBackground(savedBackground);
+  }, []);
+
+  // Save custom images to localStorage when they change
+  const saveCustomImage = (key: string, value: string | null) => {
+    if (value) {
+      localStorage.setItem(key, value);
+    } else {
+      localStorage.removeItem(key);
+    }
+  };
+
+  const handleLogoChange = (imageUrl: string) => {
+    setCustomLogo(imageUrl);
+    saveCustomImage("customLogo", imageUrl);
+  };
+
+  const handleDeck1Change = (imageUrl: string) => {
+    setCustomDeck1(imageUrl);
+    saveCustomImage("customDeck1", imageUrl);
+  };
+
+  const handleDeck2Change = (imageUrl: string) => {
+    setCustomDeck2(imageUrl);
+    saveCustomImage("customDeck2", imageUrl);
+  };
+
+  const handleDeck3Change = (imageUrl: string) => {
+    setCustomDeck3(imageUrl);
+    saveCustomImage("customDeck3", imageUrl);
+  };
+
+  const handleBackgroundChange = (imageUrl: string) => {
+    setCustomBackground(imageUrl);
+    saveCustomImage("customBackground", imageUrl);
+  };
+
+  // Get actual images to use (custom or default)
+  const actualLogo = customLogo || cardClashLogo;
+  const actualDeck1 = customDeck1 || deck1;
+  const actualDeck2 = customDeck2 || deck2;
+  const actualDeck3 = customDeck3 || deck3;
+  const actualBackground = customBackground || woodenBackground;
+
+  // Update DECKS array with custom images
+  const actualDecks: Deck[] = [
+    {
+      id: "deck1",
+      name: "Deck 1",
+      imageUrl: actualDeck1,
+    },
+    {
+      id: "deck2",
+      name: "Deck 2",
+      imageUrl: actualDeck2,
+    },
+    {
+      id: "deck3",
+      name: "Deck 3",
+      imageUrl: actualDeck3,
+    },
+  ];
+
   const handleStartBattle = () => {
-    if (selectedDeck && currentWager > 0 && currentWager <= essence) {
-      setEssence(essence - currentWager);
+    if (selectedDeck && currentBet > 0 && currentBet <= credits) {
+      setCredits(credits - currentBet);
       setGameState("searching");
       
       setTimeout(() => {
@@ -80,7 +162,7 @@ export default function Home() {
         setCurrentRound(1);
         setPlayerWins(0);
         setOpponentWins(0);
-        setEssenceWon(0);
+        setCreditsWon(0);
         setRoundResults([]);
         startNewRound();
       }, 3000);
@@ -91,7 +173,6 @@ export default function Home() {
     setPlayerPower(null);
     setOpponentPower(null);
     setCardsRevealed(false);
-    setRoundComplete(false);
     setShowWinAnimation(false);
     setLastRoundEarnings(0);
   };
@@ -112,8 +193,24 @@ export default function Home() {
           
           if (playerWon) {
             setPlayerWins(prev => prev + 1);
-            roundEarnings = Math.floor(currentWager * 0.5);
-            setEssenceWon(prev => prev + roundEarnings);
+            roundEarnings = Math.round(currentBet * 0.5);
+            setCreditsWon(prev => {
+              const newTotal = prev + roundEarnings;
+              
+              // Auto-advance to next round after 2 seconds
+              setTimeout(() => {
+                if (currentRound < totalRounds) {
+                  setCurrentRound(currentRound + 1);
+                  startNewRound();
+                } else {
+                  // Use functional update to include all winnings
+                  setCredits(c => c + newTotal);
+                  setGameState("victory");
+                }
+              }, 2000);
+              
+              return newTotal;
+            });
             setLastRoundEarnings(roundEarnings);
             setShowWinAnimation(true);
             
@@ -122,39 +219,39 @@ export default function Home() {
             }, 2000);
           } else {
             setOpponentWins(prev => prev + 1);
+            
+            // Auto-advance to next round after 2 seconds (for losses too)
+            setTimeout(() => {
+              if (currentRound < totalRounds) {
+                setCurrentRound(currentRound + 1);
+                startNewRound();
+              } else {
+                setCredits(c => c + creditsWon);
+                setGameState("victory");
+              }
+            }, 2000);
           }
           
           setRoundResults(prev => [...prev, { round: currentRound, playerWon, roundEarnings }]);
-          setRoundComplete(true);
         }, 1000);
       }, 100);
     }
   };
 
-  const handleNextRound = () => {
-    if (currentRound < totalRounds) {
-      setCurrentRound(currentRound + 1);
-      startNewRound();
-    } else {
-      setEssence(essence + essenceWon);
-      setGameState("victory");
-    }
-  };
-
   const handleReturnToArena = () => {
-    setCurrentWager(Math.min(25, essence));
+    setCurrentBet(Math.min(25, credits));
     setGameState("setup");
   };
 
   const handleChangeDeck = () => {
     setSelectedDeck(null);
-    setCurrentWager(Math.min(25, essence));
+    setCurrentBet(Math.min(25, credits));
     setGameState("setup");
   };
 
-  const adjustWager = (delta: number) => {
-    const newWager = Math.max(5, Math.min(essence, currentWager + delta));
-    setCurrentWager(newWager);
+  const adjustBet = (delta: number) => {
+    const newBet = Math.max(5, Math.min(credits, currentBet + delta));
+    setCurrentBet(newBet);
   };
 
   return (
@@ -168,13 +265,13 @@ export default function Home() {
           maxWidth: "177.78vh",
           maxHeight: "56.25vw",
           aspectRatio: "16/9",
-          backgroundImage: gameState !== "setup" ? `url(${arenaBackground})` : "none",
+          backgroundImage: gameState === "setup" ? `url(${actualBackground})` : `url(${actualBackground})`,
           backgroundSize: "cover",
           backgroundPosition: "center",
         }}
       >
         {gameState !== "setup" && (
-          <div className="absolute inset-0 bg-background/70 backdrop-blur-sm"></div>
+          <div className="absolute inset-0 bg-background/60 backdrop-blur-sm"></div>
         )}
 
         <div className="relative z-10 flex flex-col h-full">
@@ -182,27 +279,90 @@ export default function Home() {
           {gameState === "setup" ? (
             <div className="flex items-center justify-between px-8 py-4 border-b border-primary/20 bg-gradient-to-b from-card/80 to-transparent">
               <img 
-                src={cardClashLogo} 
+                src={actualLogo} 
                 alt="Card Clash" 
                 className="h-12 w-auto drop-shadow-[0_0_20px_rgba(168,85,247,0.5)]"
                 data-testid="img-card-clash-logo"
               />
               <div className="flex items-center gap-4">
+                <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="icon" data-testid="button-settings">
+                      <Settings className="w-4 h-4" />
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle>Customize Images</DialogTitle>
+                    </DialogHeader>
+                    <div className="grid grid-cols-2 gap-4 py-4">
+                      <ImageUploader
+                        label="Logo"
+                        currentImage={actualLogo}
+                        onImageChange={handleLogoChange}
+                        onReset={() => {
+                          setCustomLogo(null);
+                          saveCustomImage("customLogo", null);
+                        }}
+                        aspectRatio="auto"
+                      />
+                      <ImageUploader
+                        label="Background"
+                        currentImage={actualBackground}
+                        onImageChange={handleBackgroundChange}
+                        onReset={() => {
+                          setCustomBackground(null);
+                          saveCustomImage("customBackground", null);
+                        }}
+                        aspectRatio="16/9"
+                      />
+                      <ImageUploader
+                        label="Deck 1"
+                        currentImage={actualDeck1}
+                        onImageChange={handleDeck1Change}
+                        onReset={() => {
+                          setCustomDeck1(null);
+                          saveCustomImage("customDeck1", null);
+                        }}
+                        aspectRatio="3/4"
+                      />
+                      <ImageUploader
+                        label="Deck 2"
+                        currentImage={actualDeck2}
+                        onImageChange={handleDeck2Change}
+                        onReset={() => {
+                          setCustomDeck2(null);
+                          saveCustomImage("customDeck2", null);
+                        }}
+                        aspectRatio="3/4"
+                      />
+                      <ImageUploader
+                        label="Deck 3"
+                        currentImage={actualDeck3}
+                        onImageChange={handleDeck3Change}
+                        onReset={() => {
+                          setCustomDeck3(null);
+                          saveCustomImage("customDeck3", null);
+                        }}
+                        aspectRatio="3/4"
+                      />
+                    </div>
+                  </DialogContent>
+                </Dialog>
                 <div className="text-right">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Soul Essence</p>
-                  <p className="font-mono text-2xl font-bold text-primary" data-testid="text-essence-balance">{essence}</p>
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Credits</p>
+                  <p className="font-mono text-2xl font-bold text-primary" data-testid="text-credits-balance">{credits}</p>
                 </div>
                 <Sparkles className="w-8 h-8 text-primary" />
               </div>
             </div>
           ) : (
             <BattleHeader
-              essence={essence}
-              currentWager={gameState === "battle" ? currentWager : 0}
+              essence={credits}
+              currentWager={gameState === "battle" ? currentBet : 0}
               currentRound={currentRound}
               totalRounds={gameState === "battle" ? totalRounds : 0}
               deckName={selectedDeck?.name}
-              deckIcon={selectedDeck?.icon}
             />
           )}
 
@@ -221,8 +381,7 @@ export default function Home() {
                     {/* 3D Deck Boxes - Compact */}
                     <div className="flex-1 flex items-center justify-center">
                       <div className="grid grid-cols-3 gap-8 max-w-5xl w-full" style={{ perspective: "1500px" }}>
-                        {DECKS.map((deck, index) => {
-                          const Icon = deck.icon;
+                        {actualDecks.map((deck, index) => {
                           const isSelected = selectedDeck?.id === deck.id;
                           
                           return (
@@ -291,15 +450,11 @@ export default function Home() {
                                         />
                                       </div>
                                       
-                                      <div className="flex items-center gap-2">
-                                        <Icon className="w-5 h-5 text-primary" />
-                                        <h3 className="font-display text-lg font-bold" data-testid={`text-deck-name-${deck.id}`}>
+                                      <div className="flex items-center justify-center">
+                                        <h3 className="font-display text-xl font-bold" data-testid={`text-deck-name-${deck.id}`}>
                                           {deck.name}
                                         </h3>
                                       </div>
-                                      <p className="text-xs text-muted-foreground text-center font-serif italic leading-tight" data-testid={`text-deck-description-${deck.id}`}>
-                                        {deck.description}
-                                      </p>
                                     </div>
                                   </div>
                                 </Card>
@@ -321,50 +476,50 @@ export default function Home() {
                           className="border-t-2 border-primary/30 bg-gradient-to-t from-card/95 to-card/80 backdrop-blur-lg py-6"
                         >
                           <div className="grid grid-cols-3 gap-8 items-center max-w-5xl mx-auto">
-                            {/* Wager adjustment */}
+                            {/* Bet adjustment */}
                             <div className="flex flex-col gap-2">
-                              <h3 className="font-display text-lg font-bold text-center">Place Your Wager</h3>
+                              <h3 className="font-display text-lg font-bold text-center">Place Bet</h3>
                               <div className="flex items-center justify-center gap-4">
                                 <Button
                                   size="icon"
                                   variant="outline"
-                                  onClick={() => adjustWager(-5)}
-                                  disabled={currentWager <= 5}
-                                  data-testid="button-decrease-wager"
+                                  onClick={() => adjustBet(-5)}
+                                  disabled={currentBet <= 5}
+                                  data-testid="button-decrease-bet"
                                 >
                                   <Minus className="w-4 h-4" />
                                 </Button>
                                 <div className="text-center min-w-[120px]">
-                                  <div className="font-mono text-3xl font-bold text-primary" data-testid="text-current-wager">
-                                    {currentWager}
+                                  <div className="font-mono text-3xl font-bold text-primary" data-testid="text-current-bet">
+                                    {currentBet}
                                   </div>
-                                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Soul Essence</p>
+                                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Credits</p>
                                 </div>
                                 <Button
                                   size="icon"
                                   variant="outline"
-                                  onClick={() => adjustWager(5)}
-                                  disabled={currentWager >= essence}
-                                  data-testid="button-increase-wager"
+                                  onClick={() => adjustBet(5)}
+                                  disabled={currentBet >= credits}
+                                  data-testid="button-increase-bet"
                                 >
                                   <Plus className="w-4 h-4" />
                                 </Button>
                               </div>
                             </div>
 
-                            {/* Quick wager buttons */}
+                            {/* Quick bet buttons */}
                             <div className="flex flex-col gap-2">
-                              <p className="text-xs text-muted-foreground text-center uppercase tracking-wider">Quick Wager</p>
+                              <p className="text-xs text-muted-foreground text-center uppercase tracking-wider">Quick Bet</p>
                               <div className="grid grid-cols-6 gap-1.5">
-                                {ESSENCE_AMOUNTS.map((amount) => (
+                                {BET_AMOUNTS.map((amount) => (
                                   <Button
                                     key={amount}
                                     variant="secondary"
                                     size="sm"
-                                    onClick={() => setCurrentWager(Math.min(amount, essence))}
-                                    disabled={amount > essence}
+                                    onClick={() => setCurrentBet(Math.min(amount, credits))}
+                                    disabled={amount > credits}
                                     className="font-mono font-bold text-xs px-2"
-                                    data-testid={`button-essence-${amount}`}
+                                    data-testid={`button-bet-${amount}`}
                                   >
                                     {amount}
                                   </Button>
@@ -377,7 +532,7 @@ export default function Home() {
                               <Button
                                 size="lg"
                                 onClick={handleStartBattle}
-                                disabled={currentWager <= 0 || currentWager > essence}
+                                disabled={currentBet <= 0 || currentBet > credits}
                                 className="px-12 py-5 text-lg font-display shadow-[0_0_30px_rgba(168,85,247,0.6)] hover:shadow-[0_0_40px_rgba(168,85,247,0.8)]"
                                 data-testid="button-start-battle"
                               >
@@ -428,21 +583,21 @@ export default function Home() {
                   key="battle"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="absolute inset-0 flex flex-col"
+                  className="absolute inset-0 flex flex-col px-6 py-1"
                 >
-                  {/* Full-width table battle layout */}
-                  <div className="flex-1 flex flex-col justify-between w-full px-12 py-8">
+                  {/* Ultra-compact battle layout - both cards fully visible */}
+                  <div className="flex-1 flex flex-col justify-around min-h-0 py-1">
                     {/* Opponent zone (top of table) */}
                     <div className="text-center">
-                      <h2 className="font-display text-2xl font-bold mb-8 drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] text-white">
-                        Opponent's Power
+                      <h2 className="font-display text-base font-bold mb-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] text-white">
+                        Opponent's Card
                       </h2>
                       <div className="flex justify-center">
                         <motion.div
-                          initial={{ y: -150, opacity: 0, rotateX: -20 }}
+                          initial={{ y: -80, opacity: 0, rotateX: -15 }}
                           animate={{ y: 0, opacity: 1, rotateX: 0 }}
                           transition={{ type: "spring", stiffness: 100 }}
-                          className="w-56"
+                          className="w-36"
                         >
                           <FantasyCard
                             power={opponentPower || undefined}
@@ -456,27 +611,27 @@ export default function Home() {
                       </div>
                     </div>
 
-                    {/* Center table - battle progress */}
-                    <div className="my-6 max-w-4xl mx-auto w-full">
+                    {/* Center table - battle progress (ultra-compact) */}
+                    <div className="max-w-3xl mx-auto w-full py-1">
                       <BattleProgress
                         results={roundResults}
                         playerWins={playerWins}
                         opponentWins={opponentWins}
-                        essenceWon={essenceWon}
+                        essenceWon={creditsWon}
                       />
                     </div>
 
                     {/* Player zone (bottom of table) with win animation */}
                     <div className="text-center relative">
-                      <h2 className="font-display text-2xl font-bold mb-8 drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] text-white">
-                        Your Power
+                      <h2 className="font-display text-base font-bold mb-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] text-white">
+                        Your Card
                       </h2>
                       <div className="flex justify-center">
                         <motion.div
-                          initial={{ y: 150, opacity: 0, rotateX: 20 }}
+                          initial={{ y: 80, opacity: 0, rotateX: 15 }}
                           animate={{ y: 0, opacity: 1, rotateX: 0 }}
                           transition={{ type: "spring", stiffness: 100 }}
-                          className="w-56 relative"
+                          className="w-36 relative"
                         >
                           {/* Win animation */}
                           <AnimatePresence>
@@ -487,16 +642,16 @@ export default function Home() {
                                   animate={{ scale: 1.1, opacity: 1 }}
                                   exit={{ scale: 1, opacity: 0 }}
                                   transition={{ duration: 0.5 }}
-                                  className="absolute inset-0 border-8 border-green-500 rounded-lg shadow-[0_0_40px_rgba(34,197,94,0.8)] z-10 pointer-events-none"
+                                  className="absolute inset-0 border-6 border-green-500 rounded-lg shadow-[0_0_30px_rgba(34,197,94,0.8)] z-10 pointer-events-none"
                                 ></motion.div>
                                 <motion.div
-                                  initial={{ y: -20, opacity: 0, scale: 0.5 }}
-                                  animate={{ y: -80, opacity: 1, scale: 1.2 }}
-                                  exit={{ y: -100, opacity: 0 }}
+                                  initial={{ y: -15, opacity: 0, scale: 0.5 }}
+                                  animate={{ y: -50, opacity: 1, scale: 1 }}
+                                  exit={{ y: -70, opacity: 0 }}
                                   transition={{ duration: 1.5, ease: "easeOut" }}
                                   className="absolute top-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
                                 >
-                                  <div className="font-display text-4xl font-bold text-green-400 drop-shadow-[0_0_20px_rgba(34,197,94,0.9)]">
+                                  <div className="font-display text-xl font-bold text-green-400 drop-shadow-[0_0_15px_rgba(34,197,94,0.9)]">
                                     +${lastRoundEarnings}
                                   </div>
                                 </motion.div>
@@ -517,35 +672,17 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* Fixed bottom action bar */}
-                  <div className="fixed bottom-0 left-0 right-0 flex justify-center py-8 bg-gradient-to-t from-background/95 via-background/90 to-transparent backdrop-blur-md border-t border-primary/20" style={{ zIndex: 50 }}>
-                    {!roundComplete && (
+                  {/* Draw cards button (no next round button - auto-advances) */}
+                  <div className="flex justify-center py-1">
+                    {!playerPower && (
                       <Button
                         size="lg"
                         onClick={handleDrawCards}
-                        disabled={!!playerPower}
-                        className="px-20 py-6 text-2xl font-display shadow-[0_0_40px_rgba(168,85,247,0.7)] hover:shadow-[0_0_60px_rgba(168,85,247,0.9)]"
+                        className="px-10 py-3 text-base font-display shadow-[0_0_30px_rgba(168,85,247,0.7)] hover:shadow-[0_0_40px_rgba(168,85,247,0.9)]"
                         data-testid="button-draw-cards"
                       >
-                        <Sparkles className="w-7 h-7 mr-3" />
+                        <Sparkles className="w-4 h-4 mr-2" />
                         DRAW CARDS
-                      </Button>
-                    )}
-                    {roundComplete && (
-                      <Button
-                        size="lg"
-                        onClick={handleNextRound}
-                        className="px-20 py-6 text-2xl font-display shadow-[0_0_40px_rgba(168,85,247,0.7)] hover:shadow-[0_0_60px_rgba(168,85,247,0.9)]"
-                        data-testid="button-next-round"
-                      >
-                        {currentRound < totalRounds ? (
-                          <>
-                            <RefreshCw className="w-7 h-7 mr-3" />
-                            Next Round
-                          </>
-                        ) : (
-                          "View Results"
-                        )}
                       </Button>
                     )}
                   </div>
@@ -559,7 +696,7 @@ export default function Home() {
           isOpen={gameState === "victory"}
           playerWins={playerWins}
           opponentWins={opponentWins}
-          totalPayout={essenceWon}
+          totalPayout={creditsWon}
           onReturnToArena={handleReturnToArena}
           onChangeDeck={handleChangeDeck}
         />

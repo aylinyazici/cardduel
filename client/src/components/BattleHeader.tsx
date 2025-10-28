@@ -7,7 +7,6 @@ interface BattleHeaderProps {
   currentRound: number;
   totalRounds: number;
   deckName?: string;
-  deckIcon?: React.ComponentType<{ className?: string }>;
 }
 
 export default function BattleHeader({
@@ -16,7 +15,6 @@ export default function BattleHeader({
   currentRound,
   totalRounds,
   deckName,
-  deckIcon: Icon,
 }: BattleHeaderProps) {
   return (
     <div className="w-full bg-card border-b border-card-border p-4">
@@ -24,8 +22,8 @@ export default function BattleHeader({
         <div className="flex items-center gap-2">
           <Sparkles className="w-5 h-5 text-primary" />
           <div>
-            <p className="text-xs text-muted-foreground">Soul Essence</p>
-            <p className="font-mono text-2xl font-bold" data-testid="text-essence">
+            <p className="text-xs text-muted-foreground">Credits</p>
+            <p className="font-mono text-2xl font-bold" data-testid="text-credits">
               {essence}
             </p>
           </div>
@@ -35,8 +33,8 @@ export default function BattleHeader({
           <div className="flex items-center gap-2">
             <Trophy className="w-5 h-5 text-primary" />
             <div>
-              <p className="text-xs text-muted-foreground">Active Wager</p>
-              <p className="font-mono text-2xl font-bold" data-testid="text-wager">
+              <p className="text-xs text-muted-foreground">Active Bet</p>
+              <p className="font-mono text-2xl font-bold" data-testid="text-bet">
                 {currentWager}
               </p>
             </div>
@@ -44,9 +42,8 @@ export default function BattleHeader({
         )}
 
         <div className="flex items-center gap-4">
-          {deckName && Icon && (
+          {deckName && (
             <Badge variant="secondary" className="flex items-center gap-2" data-testid="badge-deck">
-              <Icon className="w-4 h-4" />
               {deckName}
             </Badge>
           )}

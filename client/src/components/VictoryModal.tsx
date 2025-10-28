@@ -77,7 +77,7 @@ export default function VictoryModal({
           >
             <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent"></div>
             <div className="relative z-10">
-              <p className="text-sm text-muted-foreground mb-2 font-serif italic">Total Essence Gained</p>
+              <p className="text-sm text-muted-foreground mb-2 font-serif italic">Total Credits Gained</p>
               <p className="font-mono text-6xl font-bold text-primary drop-shadow-[0_0_20px_rgba(168,85,247,0.6)]" data-testid="text-total-payout">
                 +{totalPayout}
               </p>
