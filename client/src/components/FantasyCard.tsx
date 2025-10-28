@@ -46,13 +46,12 @@ export default function FantasyCard({
         animate={{ 
           rotateY: isRevealed ? 180 : 0,
           // Dramatic slap animation for winner - moves towards opponent with windup
-          ...(isWinner && isRevealed ? {
-            x: [0, -10 * slapDirection, slapDistance * slapDirection],
-            y: [0, 5, -40],
-            z: [0, 0, 150],
-            scale: [1, 0.95, 1.3],
-            rotateZ: [0, 2 * slapDirection, -10 * slapDirection],
-          } : {}),
+          // Return to default position when not winning
+          x: isWinner && isRevealed ? [0, -10 * slapDirection, slapDistance * slapDirection] : 0,
+          y: isWinner && isRevealed ? [0, 5, -40] : 0,
+          z: isWinner && isRevealed ? [0, 0, 150] : 0,
+          scale: isWinner && isRevealed ? [1, 0.95, 1.3] : 1,
+          rotateZ: isWinner && isRevealed ? [0, 2 * slapDirection, -10 * slapDirection] : 0,
         }}
         transition={{ 
           rotateY: {
@@ -60,38 +59,51 @@ export default function FantasyCard({
             ease: "easeOut",
           },
           // Slap animation - dramatic spring with windup
-          ...(isWinner && isRevealed ? {
-            x: {
-              delay: 0.7,
-              times: [0, 0.15, 1],
-              duration: 0.8,
-              ease: [0.34, 1.56, 0.64, 1],
-            },
-            y: {
-              delay: 0.7,
-              times: [0, 0.2, 1],
-              duration: 0.7,
-              ease: "easeOut",
-            },
-            z: {
-              delay: 0.7,
-              times: [0, 0.3, 1],
-              duration: 0.6,
-              ease: "easeOut",
-            },
-            scale: {
-              delay: 0.7,
-              times: [0, 0.1, 1],
-              duration: 0.7,
-              ease: "easeOut",
-            },
-            rotateZ: {
-              delay: 0.7,
-              times: [0, 0.2, 1],
-              duration: 0.7,
-              ease: [0.34, 1.56, 0.64, 1],
-            }
-          } : {})
+          x: isWinner && isRevealed ? {
+            delay: 0.7,
+            times: [0, 0.15, 1],
+            duration: 0.8,
+            ease: [0.34, 1.56, 0.64, 1],
+          } : {
+            duration: 0.4,
+            ease: "easeOut"
+          },
+          y: isWinner && isRevealed ? {
+            delay: 0.7,
+            times: [0, 0.2, 1],
+            duration: 0.7,
+            ease: "easeOut",
+          } : {
+            duration: 0.4,
+            ease: "easeOut"
+          },
+          z: isWinner && isRevealed ? {
+            delay: 0.7,
+            times: [0, 0.3, 1],
+            duration: 0.6,
+            ease: "easeOut",
+          } : {
+            duration: 0.4,
+            ease: "easeOut"
+          },
+          scale: isWinner && isRevealed ? {
+            delay: 0.7,
+            times: [0, 0.1, 1],
+            duration: 0.7,
+            ease: "easeOut",
+          } : {
+            duration: 0.4,
+            ease: "easeOut"
+          },
+          rotateZ: isWinner && isRevealed ? {
+            delay: 0.7,
+            times: [0, 0.2, 1],
+            duration: 0.7,
+            ease: [0.34, 1.56, 0.64, 1],
+          } : {
+            duration: 0.4,
+            ease: "easeOut"
+          }
         }}
         style={{ transformStyle: "preserve-3d" }}
       >
