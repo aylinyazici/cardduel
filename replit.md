@@ -8,14 +8,20 @@ The application is built as a full-stack web game with a React frontend and Expr
 
 ## Recent Changes (October 28, 2025)
 
-### Widescreen Desktop Layout Implementation
-- **Redesigned for desktop**: Increased max-width from 1280px to 1800px for proper widescreen experience
-- **3D deck presentation**: Decks now hover above pedestals with layered shadow effects (translateZ depth layers)
-- **Fixed bottom control panels**: Betting controls and battle action buttons are now fixed to the bottom of the viewport, spanning full width
-- **Table-view battle layout**: Battle screen uses full-width layout with opponent card at top, player card at bottom
-- **Enhanced spacing**: Increased gaps (gap-24 = 96px), padding (px-16 = 64px), and typography sizes for desktop viewing
-- **Card mechanics**: Changed from traditional suits to power-based system (1-100 power levels)
-- **Game flow**: Added "searching for opponent" loading screen before battle begins
+### Card Clash Rebranding & Feature Updates
+- **Game Branding**: Renamed to "Card Clash" with custom logo replacing text title
+- **New Deck Designs**: Generated three new fantasy deck backs:
+  - Elemental Fire: Ruby red with flame patterns and glowing embers
+  - Celestial Oracle: Deep blue with star/constellation patterns and cosmic energy
+  - Shadow Realm: Purple/black with gothic patterns and shadow magic
+- **3D Deck Boxes**: Decks now appear as hovering stacks of 8 layered cards with perspective depth (translateZ effects)
+- **16:9 Aspect Ratio**: Fixed aspect ratio container (`177.78vh` max-width, `56.25vw` max-height) for consistent viewing
+- **Battle Screen Fix**: Both player and opponent cards now clearly visible (opponent top, player bottom)
+- **Win Animations**: Added green border flash and earnings display (+$X) when player wins a round (2-second animation)
+- **Fixed bottom control panels**: Betting controls and battle action buttons fixed to viewport bottom, spanning full width
+- **Table-view battle layout**: Full-width layout with opponent card at top, player card at bottom
+- **Card mechanics**: Power-based system (1-100 power levels), highest power wins
+- **Game flow**: "Searching for opponent" loading screen before battle begins
 
 ## User Preferences
 
