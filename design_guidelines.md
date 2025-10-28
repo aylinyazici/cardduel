@@ -1,233 +1,187 @@
-# Design Guidelines: Card Duel Casino Game
+# Design Guidelines: Fantasy Card Battle Arena
 
 ## Design Approach
+**Reference-Based**: Hearthstone (card mechanics), Diablo UI (gothic aesthetics), Legends of Runeterra (magical presentation), Witcher 3 (dark fantasy)
 
-**Reference-Based Approach** drawing inspiration from modern gaming platforms and casino interfaces:
-- **Primary References**: Duolingo (playful gamification), Hearthstone (card game UI), online poker platforms (casino aesthetic)
-- **Design Principles**: High-energy visual excitement, instant readability during fast gameplay, rewarding micro-interactions, casino glamour with contemporary polish
+**Principles**: Epic mystical atmosphere, powerful card presence, ethereal effects, dark fantasy with contemporary clarity, visceral battle feedback
 
 ---
 
 ## Core Design Elements
 
-### Typography
+### Typography (Google Fonts CDN)
 
-**Font Families** (via Google Fonts CDN):
-- **Display/Headers**: Montserrat (Bold 700, ExtraBold 800) - for titles, bet amounts, credit displays
-- **Body/UI**: Inter (Regular 400, Medium 500, SemiBold 600) - for labels, buttons, game text
-- **Numbers/Stats**: Roboto Mono (Medium 500, Bold 700) - for credits, bets, scores
+**Font Stack**:
+- **Display/Titles**: Cinzel (Bold 700, Black 900) - game title, major headers
+- **Card Names/Stats**: Oswald (Medium 500, Bold 700) - power levels, battle scores
+- **Body/UI**: Lato (Regular 400, Bold 700) - labels, descriptions
+- **Flavor Text**: Crimson Text (Regular 400, Italic 400) - atmospheric copy
 
 **Hierarchy**:
-- Game Title/Logo: Montserrat ExtraBold, 3xl to 5xl
-- Credit/Bet Displays: Roboto Mono Bold, 2xl to 4xl
-- Section Headers: Montserrat Bold, xl to 2xl
-- Card Values: Roboto Mono Bold, 4xl to 6xl (large and readable)
-- Body Text/Labels: Inter Medium, sm to base
-- Button Text: Inter SemiBold, base to lg
+- Game Title: Cinzel Black, 4xl-6xl, text shadow
+- Power Numbers: Oswald Bold, 5xl-7xl (dominant, instantly readable)
+- Section Headers: Cinzel Bold, 2xl-3xl
+- Card Names: Oswald Medium, xl-2xl
+- UI Labels: Lato Bold, sm-base
+- Flavor: Crimson Text Italic, sm
 
 ### Layout System
 
-**Spacing Primitives**: Use Tailwind units of **2, 4, 8, 12, 16** (e.g., p-4, gap-8, m-12)
-- **Micro spacing**: 2-4 units (component internal padding, icon gaps)
-- **Component spacing**: 8-12 units (between UI elements, card margins)
-- **Section spacing**: 16 units (major layout divisions)
+**Spacing**: Tailwind units 2, 4, 8, 16
+- Micro: 2-4 (tight alignments)
+- Component: 8 (element separation)
+- Section: 16 (major divisions)
 
-**Grid Strategy**:
-- Game table area: Full-width centered container, max-w-7xl
-- Card display zones: Flexbox with justify-center for centered card positioning
-- Deck selection: 3-column grid (grid-cols-1 md:grid-cols-3) with gap-8
-- Stats/Info panels: Side-by-side layout with balanced proportions
-
-**Viewport Management**:
-- Game board occupies 80-90vh to keep all action visible without scrolling
-- Fixed header for credits/betting controls
-- Sticky footer for action buttons (Draw Card, Cash Out)
+**Grid**:
+- Battle arena: Full-width centered, max-w-7xl
+- Card zones: Flexbox centered with dramatic spacing
+- Deck selection: 3-column grid (grid-cols-1 md:grid-cols-3, gap-8)
+- Viewport: 100vh immersive experience, fixed header, anchored bottom actions
 
 ---
 
 ## Component Library
 
-### 1. Game Header (Fixed Top)
-- **Player Credit Display**: Large Roboto Mono numbers with coin icon (Heroicons)
-- **Current Bet Indicator**: Highlighted container showing active wager
-- **Round Counter**: Shows current round number and total rounds in match
-- **Deck Indicator**: Small visual showing selected deck theme
+### 1. Arena Header (Fixed Top)
+- **Soul Essence**: Large Oswald numbers, sparkles icon (Heroicons)
+- **Wager Indicator**: Glowing runic container, ethereal border
+- **Round Counter**: Ornate frame "Round X of Y"
+- **Active Deck Icon**: Glowing symbol (flame/star/shadow)
 
-### 2. Deck Selection Screen
-**Three Deck Cards** presented in a grid:
-- **Classic Deck**: Traditional playing cards aesthetic
-- **Royal Deck**: Gold-trimmed, regal theming
-- **Neon Deck**: Cyberpunk, glowing edge design
+### 2. Deck Selection (3-Column Grid)
 
-Each deck card includes:
-- Large preview image of deck back design
-- Deck name (Montserrat Bold)
-- Brief flavor text describing theme
-- "Select Deck" button
-- Subtle hover elevation effect (shadow-lg to shadow-2xl)
+**Each Deck Card** (400x600px portrait):
+- **Elemental Fury**: Swirling elemental forces, ember particles, "Channel Deck" flame-edge button
+- **Celestial Oracle**: Cosmic constellations, starlight sparkles, star-glow button
+- **Shadow Realm**: Ethereal mist, smoky tendrils, shadow-edge button
 
-### 3. Betting Interface
-**Chip Selection Row**: 
-- Clickable chip buttons in denominations (1, 5, 10, 25, 50, 100 credits)
-- Visual chip graphics with values embossed
-- Quick bet presets: "Min Bet", "Half Balance", "Max Bet"
-- Large "Place Bet & Start" primary action button
+**Features**:
+- Deck-specific card back illustration
+- Title: Cinzel Bold
+- Flavor text: Crimson Text Italic
+- Hover: Subtle levitation + shadow depth
+- Selection: Bright mystical glow outline
 
-**Bet Display**:
-- Current bet amount in oversized Roboto Mono
-- Potential payout multiplier shown
-- Adjustable with +/- buttons or direct chip clicks
+### 3. Wagering Interface
+- **Rune Buttons**: 5, 10, 25, 50, 100, 250 essence denominations
+- **Quick Presets**: "Minimum", "Half Reserve", "Maximum"
+- **Primary CTA**: "Place Wager & Enter Battle" (pulsing energy)
+- **Display Panel**: Massive Oswald numerals, ethereal glow, victory multiplier, arcane increment/decrement symbols
 
-### 4. Card Display Zones
+### 4. Battle Card Zones
 
-**Player Card Area** (Bottom):
-- Large card container (300-400px height on desktop)
-- Card back before draw, flips to reveal face
-- Win/Loss indicator overlay after comparison
-- Smooth flip animation (transform rotateY)
+**Player Card** (Bottom, 350-450px desktop):
+- Deck-specific card back pre-draw
+- Dramatic flip reveal with particle burst
+- Power level: 7xl size, dominates face
+- Central power number, ethereal background, deck corner symbols, runic border
+- **Victory**: Intense glow + ascending particles
+- **Defeat**: Dims + descending shadow
 
-**AI Opponent Area** (Top):
-- Mirror layout of player area
-- Slightly smaller scale (90-95%) for depth perception
-- Opponent avatar/icon with simple animation
+**Opponent Card** (Top, 85-90% scale):
+- Mirrored layout
+- Hooded figure silhouette (150x150px), glowing eyes animation
+- Same reveal mechanics
 
-**Card Design**:
-- Clean, readable card faces with large suit symbols
-- Clear value display (A, 2-10, J, Q, K)
-- Color-coded suits (traditional red/black or themed variants)
-- Subtle shadow and border for depth
+### 5. Battle Progress Tracker
+- **Round History**: Horizontal mystical orbs
+  - Player victory: Radiant golden orb
+  - Opponent victory: Dark shadowed orb
+  - Current: Pulsing active state
+  - Animated slide-in
+- **Live Score**: Player vs Opponent tallies, essence counter, power differential indicator
 
-### 5. Match Progress Display
+### 6. Combat Controls (Bottom Anchored)
+- **Primary**: Full-width "DRAW CARDS"/"INVOKE POWER", glowing pulse, bolt/fire icon (Heroicons)
+- **States**: Disabled (arcane lock), "Drawing..." (loading runes), "Compare Power", "Next Round"
+- **Secondary**: "Forfeit Battle", "Change Deck" (between matches)
 
-**Round Tracker**:
-- Linear progress bar showing rounds completed
-- Win/Loss history: Visual dots or mini-cards showing outcomes
-  - Green dot = Player win
-  - Red dot = AI win
-  - Yellow dot = Tie (if applicable)
+### 7. Victory/Defeat Screen
+- **Banner**: Massive "VICTORY"/"DEFEAT", mystical flourish, decorative frame
+- **Score**: Final breakdown, total essence (enormous Oswald + magical burst), calculation breakdown
+- **Actions**: "Return to Arena" (primary glow), "Select New Deck", "View Chronicles" (modal trigger)
 
-**Score Display**:
-- Player Wins vs AI Wins counters
-- Running total of credits won this match
-- Animated number increments on wins
-
-### 6. Action Controls (Bottom Fixed)
-
-**Primary Action Button**:
-- Massive "DRAW CARD" button (full-width on mobile, prominent on desktop)
-- Pulsing glow effect when active
-- Disabled state when processing draw
-- Icon: Card flip or draw icon (Heroicons: arrow-path or sparkles)
-
-**Secondary Actions**:
-- "Cash Out" button (always available to end match early)
-- "New Deck" button (restart with different deck)
-
-### 7. Results Screen (Match End)
-
-**Victory/Defeat Banner**:
-- Large animated header showing match outcome
-- Final scoreline: Wins breakdown
-- Total Credits Earned display (huge numbers, celebratory styling)
-- Payout breakdown: Base wins + bonuses
-
-**Action Buttons**:
-- "Play Again" (primary CTA)
-- "Change Deck" (secondary)
-- "View Stats" (tertiary - opens match history modal)
-
-### 8. Match History Modal
-- Table showing past matches with deck used, rounds played, final payout
-- Filter by deck type
-- Total lifetime wins/credits earned stats
+### 8. Battle Chronicles Modal
+- Scrollable battle history: deck used, rounds, essence gained
+- Deck filter tabs (mystical icons)
+- Lifetime stats: victories, essence, favorite deck
+- Parchment/tome aesthetic
 
 ---
 
 ## Visual Enhancements
 
-### Animations & Micro-interactions
-
-**Card Animations**:
-- Simultaneous draw: Both cards slide in from deck position
-- Flip reveal: 3D rotateY transform (0.4s duration, ease-out)
-- Win highlight: Gentle scale pulse + glow (scale-105)
-- Shuffle deck: Subtle cascade animation between matches
+### Mystical Animations
+**Card Battle**:
+- Draw: Materialize from mist
+- Reveal: 3D flip + particle explosion (0.5s dramatic easing)
+- Victory: Elevate + radiant glow + ascending runes
+- Comparison: Energy beam connects cards
 
 **UI Feedback**:
-- Chip selection: Bounce on click
-- Button states: Scale down on press (scale-95)
-- Credit updates: Count-up animation with +/- value display
-- Progress dots: Slide in from right as rounds complete
+- Rune click: Glow pulse
+- Button: Shadow expansion
+- Essence update: Count-up + sparkling particles
+- Round end: Orb appears with chime
 
-**Sparingly Applied**:
-- Confetti/particle burst on big wins only
-- Screen shake on dramatic high-value card wins
-- Glow pulse on "Draw Card" button (gentle, not distracting)
+**Epic Moments**:
+- Match victory: Screen-wide burst + floating runes
+- High-power reveal: Screen edge glow pulse
+- Power clash: Crackling energy between cards
+- Streak bonus: Ethereal symbol manifestation
 
-### Icons & Graphics
-
-**Icon Library**: Heroicons (via CDN)
-- Currency: currency-dollar, banknotes
-- Actions: arrow-path (draw), check-circle (win), x-circle (loss)
-- Navigation: home, chart-bar (stats), cog-6-tooth (settings)
-- Cards: sparkles, bolt (for special moments)
-
-**Graphical Elements**:
-- Casino chip graphics for betting interface
-- Card back designs for each deck theme
-- Subtle table felt texture as background (not overwhelming)
-- Victory trophy/crown icons for results screen
+### Icons (Heroicons CDN)
+- **Essence**: sparkles, fire
+- **Battle**: bolt, shield-check
+- **Outcome**: check-badge, x-mark
+- **Decks**: fire (elemental), star (celestial), moon (shadow)
+- **Navigation**: home, chart-bar, cog-6-tooth
+- **Custom**: Arcane rune borders, mystical glow overlays, ancient script flourishes, power emblems
 
 ---
 
-## Images Section
+## Images
 
-**Deck Preview Images**: 
-- Three unique card back designs, one for each deck
-- Location: Deck Selection Screen cards
-- Style: High-quality renders showing ornate card backs
-- Dimensions: Square or portrait aspect ratio, 400x600px minimum
+**Deck Card Backs** (400x600px portrait):
+- **Elemental**: Swirling flames/water/earth, glowing veins
+- **Celestial**: Constellation map, radiant stellar cores
+- **Shadow**: Void tendrils, ethereal mist, purple/dark treatment
 
-**Background Texture** (optional subtle use):
-- Casino table felt texture as subtle overlay
-- Low opacity (10-20%) to avoid distraction
-- Applied to game board area only
+**Battle Background**:
+- Dark fantasy mystical arena (gothic stone, floating artifacts, torch-lit)
+- Full viewport, subtle blur + 30-40% dark overlay for readability
 
-**No large hero image** - This is an application interface, not a marketing page. All visual focus is on the game components and cards.
+**Opponent Avatar**: Cloaked figure silhouette (150x150px), glowing eyes
 
 ---
 
 ## Layout Structure
 
-### Game Board Layout:
 ```
-[Header: Credits | Bet | Round Counter]
-        
-        [AI Card Zone]
-    (opponent avatar above)
-        
-    [Progress Bar & History]
-        
-      [Player Card Zone]
-        
-[Action Button: DRAW CARD]
+[Header: Essence | Wager | Rounds]
+      [Opponent Avatar]
+      [Opponent Card]
+   [Battle Progress Orbs]
+      [Player Card]
+[Action Bar: DRAW CARDS]
 ```
 
-### Responsive Behavior:
-- Desktop (lg): Side-by-side info panels, spacious card zones
-- Tablet (md): Stacked layout, cards remain prominent
-- Mobile: Single column, cards fill width with appropriate padding, fixed header/footer controls
+**Responsive**:
+- **Desktop (lg)**: Spacious zones, dramatic separation, side panels
+- **Tablet (md)**: Card prominence, stacked info
+- **Mobile**: Full-width cards, fixed header/footer, vertical layout
 
 ---
 
-## Accessibility & Usability
+## Accessibility & Clarity
 
-- High contrast card values (WCAG AA minimum)
-- Large touch targets for mobile (min 44x44px)
-- Clear win/loss indicators with color AND icons/text
-- Keyboard navigation support for all betting/action controls
-- Screen reader labels for card values and game state
+- **Ultra-high contrast** power numbers (instant comparison)
+- **Touch targets**: Min 48x48px for mobile
+- **Victory/defeat**: Glow intensity + position + text labels
+- **Keyboard navigation**: All betting/battle controls
+- **Screen reader**: Announce power reveals, battle outcomes
+- **Visual hierarchy**: Power level > Card aesthetics > Decorative effects
 
 ---
 
-**Design DNA**: Fast, exciting, visually rewarding. Every interaction should feel responsive and satisfying. The casino aesthetic is elevated and modern, not tacky. Card reveals are the hero moments - make them dramatic and clear. Players should always know their balance, their bet, and their win status at a glance.
+**Design DNA**: Dark, powerful, mystically immersive. Every card reveal is epic. Rich fantasy atmosphere never obscures gameplay clarity. Power levels dominate - players instantly see who won. Magical effects amplify emotional peaks without distraction. Every battle feels legendary.
