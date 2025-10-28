@@ -16,11 +16,11 @@ import BattleProgress from "@/components/BattleProgress";
 import VictoryModal from "@/components/VictoryModal";
 import ImageUploader from "@/components/ImageUploader";
 
-import cardClashLogo from "@assets/generated_images/Card_Clash_logo_transparent_ab7979a6.png";
-import deck1 from "@assets/generated_images/Blue_swirl_deck_ornate_gold_be4e3344.png";
-import deck2 from "@assets/generated_images/Red_diamond_deck_ornate_gold_8368f04c.png";
-import deck3 from "@assets/generated_images/Green_leaf_deck_ornate_gold_844e707e.png";
-import woodenBackground from "@assets/generated_images/Wooden_table_background_texture_2e7b66e6.png";
+import cardClashLogo from "@assets/logo_1761669205177.png";
+import deck1 from "@assets/deck 1_1761669196097.png";
+import deck2 from "@assets/deck 2_1761669201158.png";
+import deck3 from "@assets/deck 3_1761669203227.png";
+import woodenBackground from "@assets/background_1761669193656.jpg";
 import playerAvatar from "@assets/generated_images/Player_profile_avatar_6c38a77c.png";
 import opponentAvatars from "@assets/generated_images/Opponent_profile_avatars_collection_efdfc651.png";
 
