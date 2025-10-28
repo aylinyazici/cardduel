@@ -598,37 +598,58 @@ export default function Home() {
                   key="battle"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="absolute inset-0 flex flex-col px-6 py-1"
+                  className="absolute inset-0 flex flex-col px-6 py-4"
                 >
-                  {/* Ultra-compact battle layout - both cards fully visible */}
-                  <div className="flex-1 flex flex-col justify-around min-h-0 py-1">
-                    {/* Opponent zone (top of table) */}
-                    <div className="text-center">
-                      <h2 className="font-display text-base font-bold mb-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] text-white">
+                  {/* Side-by-side battle layout */}
+                  <div className="flex-1 flex items-center justify-center gap-12 min-h-0">
+                    {/* Left side - Opponent */}
+                    <motion.div
+                      initial={{ x: -100, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 100 }}
+                      className="flex flex-col items-center gap-4"
+                    >
+                      <h2 className="font-display text-2xl font-bold drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] text-white">
                         Opponent's Card
                       </h2>
-                      <div className="flex justify-center">
-                        <motion.div
-                          initial={{ y: -80, opacity: 0, rotateX: -15 }}
-                          animate={{ y: 0, opacity: 1, rotateX: 0 }}
-                          transition={{ type: "spring", stiffness: 100 }}
-                          className="w-36"
-                        >
-                          <FantasyCard
-                            power={opponentPower || undefined}
-                            deckBackUrl={selectedDeck.imageUrl}
-                            isRevealed={cardsRevealed}
-                            isLoser={cardsRevealed && opponentPower !== null && playerPower !== null ? opponentPower < playerPower : undefined}
-                            isWinner={cardsRevealed && opponentPower !== null && playerPower !== null ? opponentPower > playerPower : undefined}
-                            isPlayer={false}
-                            deckType={selectedDeck.id}
-                          />
-                        </motion.div>
+                      
+                      <div className="w-48">
+                        <FantasyCard
+                          power={opponentPower || undefined}
+                          deckBackUrl={selectedDeck.imageUrl}
+                          isRevealed={cardsRevealed}
+                          isLoser={cardsRevealed && opponentPower !== null && playerPower !== null ? opponentPower < playerPower : undefined}
+                          isWinner={cardsRevealed && opponentPower !== null && playerPower !== null ? opponentPower > playerPower : undefined}
+                          isPlayer={false}
+                          deckType={selectedDeck.id}
+                        />
                       </div>
-                    </div>
 
-                    {/* Center table - battle progress (ultra-compact) */}
-                    <div className="max-w-3xl mx-auto w-full py-1">
+                      {/* Remaining opponent deck cards */}
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="text-sm font-medium text-muted-foreground">
+                          Remaining Cards
+                        </div>
+                        <div className="flex gap-0.5">
+                          {[...Array(Math.max(0, totalRounds - currentRound))].map((_, i) => (
+                            <div
+                              key={i}
+                              className="w-3 h-4 bg-card border border-border/50 rounded-sm"
+                              style={{
+                                transform: `translateX(${-i * 2}px)`,
+                                zIndex: totalRounds - currentRound - i,
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <div className="text-xs font-bold text-foreground">
+                          {Math.max(0, totalRounds - currentRound)} / {totalRounds}
+                        </div>
+                      </div>
+                    </motion.div>
+
+                    {/* Center - Battle Progress */}
+                    <div className="flex-shrink-0 max-w-md">
                       <BattleProgress
                         results={roundResults}
                         playerWins={playerWins}
@@ -637,60 +658,81 @@ export default function Home() {
                       />
                     </div>
 
-                    {/* Player zone (bottom of table) with win animation */}
-                    <div className="text-center relative">
-                      <h2 className="font-display text-base font-bold mb-1 drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] text-white">
+                    {/* Right side - Player */}
+                    <motion.div
+                      initial={{ x: 100, opacity: 0 }}
+                      animate={{ x: 0, opacity: 1 }}
+                      transition={{ type: "spring", stiffness: 100 }}
+                      className="flex flex-col items-center gap-4 relative"
+                    >
+                      <h2 className="font-display text-2xl font-bold drop-shadow-[0_3px_10px_rgba(0,0,0,0.9)] text-white">
                         Your Card
                       </h2>
-                      <div className="flex justify-center">
-                        <motion.div
-                          initial={{ y: 80, opacity: 0, rotateX: 15 }}
-                          animate={{ y: 0, opacity: 1, rotateX: 0 }}
-                          transition={{ type: "spring", stiffness: 100 }}
-                          className="w-36 relative"
-                        >
-                          {/* Win animation */}
-                          <AnimatePresence>
-                            {showWinAnimation && (
-                              <>
-                                <motion.div
-                                  initial={{ scale: 0.8, opacity: 0 }}
-                                  animate={{ scale: 1.1, opacity: 1 }}
-                                  exit={{ scale: 1, opacity: 0 }}
-                                  transition={{ duration: 0.5 }}
-                                  className="absolute inset-0 border-6 border-green-500 rounded-lg shadow-[0_0_30px_rgba(34,197,94,0.8)] z-10 pointer-events-none"
-                                ></motion.div>
-                                <motion.div
-                                  initial={{ y: -15, opacity: 0, scale: 0.5 }}
-                                  animate={{ y: -50, opacity: 1, scale: 1 }}
-                                  exit={{ y: -70, opacity: 0 }}
-                                  transition={{ duration: 1.5, ease: "easeOut" }}
-                                  className="absolute top-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
-                                >
-                                  <div className="font-display text-xl font-bold text-green-400 drop-shadow-[0_0_15px_rgba(34,197,94,0.9)]">
-                                    +${lastRoundEarnings}
-                                  </div>
-                                </motion.div>
-                              </>
-                            )}
-                          </AnimatePresence>
-                          
-                          <FantasyCard
-                            power={playerPower || undefined}
-                            deckBackUrl={selectedDeck.imageUrl}
-                            isRevealed={cardsRevealed}
-                            isWinner={cardsRevealed && playerPower !== null && opponentPower !== null ? playerPower > opponentPower : undefined}
-                            isLoser={cardsRevealed && playerPower !== null && opponentPower !== null ? playerPower < opponentPower : undefined}
-                            isPlayer={true}
-                            deckType={selectedDeck.id}
-                          />
-                        </motion.div>
+                      
+                      <div className="w-48 relative">
+                        {/* Win animation */}
+                        <AnimatePresence>
+                          {showWinAnimation && (
+                            <>
+                              <motion.div
+                                initial={{ scale: 0.8, opacity: 0 }}
+                                animate={{ scale: 1.1, opacity: 1 }}
+                                exit={{ scale: 1, opacity: 0 }}
+                                transition={{ duration: 0.5 }}
+                                className="absolute inset-0 border-6 border-green-500 rounded-lg shadow-[0_0_30px_rgba(34,197,94,0.8)] z-10 pointer-events-none"
+                              ></motion.div>
+                              <motion.div
+                                initial={{ y: -15, opacity: 0, scale: 0.5 }}
+                                animate={{ y: -50, opacity: 1, scale: 1 }}
+                                exit={{ y: -70, opacity: 0 }}
+                                transition={{ duration: 1.5, ease: "easeOut" }}
+                                className="absolute top-0 left-1/2 -translate-x-1/2 z-20 pointer-events-none"
+                              >
+                                <div className="font-display text-xl font-bold text-green-400 drop-shadow-[0_0_15px_rgba(34,197,94,0.9)]">
+                                  +${lastRoundEarnings}
+                                </div>
+                              </motion.div>
+                            </>
+                          )}
+                        </AnimatePresence>
+                        
+                        <FantasyCard
+                          power={playerPower || undefined}
+                          deckBackUrl={selectedDeck.imageUrl}
+                          isRevealed={cardsRevealed}
+                          isWinner={cardsRevealed && playerPower !== null && opponentPower !== null ? playerPower > opponentPower : undefined}
+                          isLoser={cardsRevealed && playerPower !== null && opponentPower !== null ? playerPower < opponentPower : undefined}
+                          isPlayer={true}
+                          deckType={selectedDeck.id}
+                        />
                       </div>
-                    </div>
+
+                      {/* Remaining player deck cards */}
+                      <div className="flex flex-col items-center gap-2">
+                        <div className="text-sm font-medium text-muted-foreground">
+                          Remaining Cards
+                        </div>
+                        <div className="flex gap-0.5">
+                          {[...Array(Math.max(0, totalRounds - currentRound))].map((_, i) => (
+                            <div
+                              key={i}
+                              className="w-3 h-4 bg-card border border-border/50 rounded-sm"
+                              style={{
+                                transform: `translateX(${-i * 2}px)`,
+                                zIndex: totalRounds - currentRound - i,
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <div className="text-xs font-bold text-foreground">
+                          {Math.max(0, totalRounds - currentRound)} / {totalRounds}
+                        </div>
+                      </div>
+                    </motion.div>
                   </div>
 
                   {/* Draw cards button (no next round button - auto-advances) */}
-                  <div className="flex justify-center py-1">
+                  <div className="flex justify-center py-2">
                     {!playerPower && (
                       <Button
                         size="lg"
