@@ -8,10 +8,10 @@ import FantasyCard from "@/components/FantasyCard";
 import BattleProgress from "@/components/BattleProgress";
 import VictoryModal from "@/components/VictoryModal";
 
-import cardClashLogo from "@assets/generated_images/Card_Clash_game_logo_09cdf0d7.png";
-import elementalDeck from "@assets/generated_images/Elemental_Fire_deck_back_20c6bd2b.png";
-import celestialDeck from "@assets/generated_images/Celestial_Oracle_deck_back_aa73ccf4.png";
-import shadowDeck from "@assets/generated_images/Shadow_Realm_deck_back_0f3e5397.png";
+import cardClashLogo from "@assets/generated_images/Card_Clash_compact_header_logo_f574e334.png";
+import elementalDeck from "@assets/generated_images/Elemental_Fire_deck_back_design_d5695981.png";
+import celestialDeck from "@assets/generated_images/Celestial_Oracle_deck_back_design_9a096d88.png";
+import shadowDeck from "@assets/generated_images/Shadow_Realm_deck_back_design_936d16bd.png";
 import arenaBackground from "@assets/generated_images/Fantasy_battle_arena_background_9563a7b9.png";
 
 type GameState = "setup" | "searching" | "battle" | "victory";
@@ -159,9 +159,9 @@ export default function Home() {
 
   return (
     <div className="min-h-screen w-full bg-background flex items-center justify-center overflow-hidden">
-      {/* 16:9 aspect ratio container */}
+      {/* 16:9 aspect ratio container - NO SCROLLING */}
       <div 
-        className="relative bg-background shadow-2xl"
+        className="relative bg-background shadow-2xl overflow-hidden"
         style={{
           width: "100vw",
           height: "100vh",
@@ -178,14 +178,33 @@ export default function Home() {
         )}
 
         <div className="relative z-10 flex flex-col h-full">
-          <BattleHeader
-            essence={essence}
-            currentWager={gameState === "battle" ? currentWager : 0}
-            currentRound={currentRound}
-            totalRounds={gameState === "battle" ? totalRounds : 0}
-            deckName={selectedDeck?.name}
-            deckIcon={selectedDeck?.icon}
-          />
+          {/* Header with small logo or battle header */}
+          {gameState === "setup" ? (
+            <div className="flex items-center justify-between px-8 py-4 border-b border-primary/20 bg-gradient-to-b from-card/80 to-transparent">
+              <img 
+                src={cardClashLogo} 
+                alt="Card Clash" 
+                className="h-12 w-auto drop-shadow-[0_0_20px_rgba(168,85,247,0.5)]"
+                data-testid="img-card-clash-logo"
+              />
+              <div className="flex items-center gap-4">
+                <div className="text-right">
+                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Soul Essence</p>
+                  <p className="font-mono text-2xl font-bold text-primary" data-testid="text-essence-balance">{essence}</p>
+                </div>
+                <Sparkles className="w-8 h-8 text-primary" />
+              </div>
+            </div>
+          ) : (
+            <BattleHeader
+              essence={essence}
+              currentWager={gameState === "battle" ? currentWager : 0}
+              currentRound={currentRound}
+              totalRounds={gameState === "battle" ? totalRounds : 0}
+              deckName={selectedDeck?.name}
+              deckIcon={selectedDeck?.icon}
+            />
+          )}
 
           <main className="flex-1 relative overflow-hidden">
             <AnimatePresence mode="wait">
@@ -195,23 +214,13 @@ export default function Home() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 flex flex-col"
-                  style={{ paddingBottom: selectedDeck ? "180px" : "0" }}
+                  className="h-full flex flex-col"
                 >
-                  <div className="flex-1 flex items-center justify-center px-12 py-6">
-                    <div className="w-full max-w-6xl">
-                      {/* Card Clash Logo */}
-                      <div className="text-center mb-12">
-                        <img 
-                          src={cardClashLogo} 
-                          alt="Card Clash" 
-                          className="mx-auto max-w-2xl w-full h-auto drop-shadow-[0_0_30px_rgba(168,85,247,0.6)]"
-                          data-testid="img-card-clash-logo"
-                        />
-                      </div>
-
-                      {/* 3D Deck Boxes - Hovering */}
-                      <div className="grid grid-cols-3 gap-16 px-8" style={{ perspective: "2000px" }}>
+                  {/* Main content area - decks and betting in one view */}
+                  <div className="flex-1 flex flex-col justify-between px-8 py-6">
+                    {/* 3D Deck Boxes - Compact */}
+                    <div className="flex-1 flex items-center justify-center">
+                      <div className="grid grid-cols-3 gap-8 max-w-5xl w-full" style={{ perspective: "1500px" }}>
                         {DECKS.map((deck, index) => {
                           const Icon = deck.icon;
                           const isSelected = selectedDeck?.id === deck.id;
@@ -219,22 +228,22 @@ export default function Home() {
                           return (
                             <motion.div
                               key={deck.id}
-                              initial={{ y: -200, opacity: 0, rotateX: 35 }}
+                              initial={{ y: -100, opacity: 0, rotateX: 20 }}
                               animate={{ 
                                 y: 0, 
                                 opacity: 1, 
                                 rotateX: 0,
                               }}
                               whileHover={{
-                                y: -20,
+                                y: -15,
                                 rotateX: -5,
                                 transition: { duration: 0.3 }
                               }}
                               transition={{ 
-                                delay: index * 0.2, 
+                                delay: index * 0.15, 
                                 type: "spring",
-                                stiffness: 80,
-                                damping: 12
+                                stiffness: 100,
+                                damping: 15
                               }}
                               className="relative group cursor-pointer"
                               style={{ 
@@ -243,16 +252,15 @@ export default function Home() {
                               onClick={() => setSelectedDeck(deck)}
                               data-testid={`card-deck-${deck.id}`}
                             >
-                              {/* 3D Deck Box Effect - Multiple stacked cards */}
+                              {/* 3D Deck Box Effect - 6 stacked cards for compact view */}
                               <div className="relative">
-                                {/* Back cards creating depth */}
-                                {[...Array(8)].map((_, i) => (
+                                {[...Array(6)].map((_, i) => (
                                   <div
                                     key={i}
                                     className="absolute inset-0 rounded-lg bg-gradient-to-br from-card to-card/80 border-2 border-border/30 shadow-xl"
                                     style={{
-                                      transform: `translateZ(-${(i + 1) * 2}px) translateY(${i * 1}px)`,
-                                      opacity: 1 - (i * 0.1),
+                                      transform: `translateZ(-${(i + 1) * 1.5}px) translateY(${i * 0.8}px)`,
+                                      opacity: 1 - (i * 0.12),
                                     }}
                                   ></div>
                                 ))}
@@ -261,20 +269,20 @@ export default function Home() {
                                 <Card
                                   className={`relative transition-all duration-500 ${
                                     isSelected
-                                      ? "ring-4 ring-primary shadow-[0_0_60px_rgba(168,85,247,0.8),0_40px_80px_rgba(0,0,0,0.6)]" 
-                                      : "shadow-[0_30px_80px_rgba(0,0,0,0.5)] group-hover:shadow-[0_40px_100px_rgba(0,0,0,0.7)]"
+                                      ? "ring-4 ring-primary shadow-[0_0_40px_rgba(168,85,247,0.8),0_25px_50px_rgba(0,0,0,0.6)]" 
+                                      : "shadow-[0_20px_50px_rgba(0,0,0,0.5)] group-hover:shadow-[0_25px_60px_rgba(0,0,0,0.7)]"
                                   }`}
                                   style={{
                                     transform: isSelected 
-                                      ? "translateZ(20px) translateY(-30px)" 
+                                      ? "translateZ(15px) translateY(-20px)" 
                                       : "translateZ(0px) translateY(0)",
                                     transformStyle: "preserve-3d",
                                   }}
                                 >
-                                  <div className="p-6">
-                                    <div className="flex flex-col items-center gap-6">
+                                  <div className="p-4">
+                                    <div className="flex flex-col items-center gap-3">
                                       {/* Deck image */}
-                                      <div className="relative w-full aspect-[3/4] rounded-lg overflow-hidden bg-muted shadow-2xl">
+                                      <div className="relative w-full aspect-[3/4] rounded-md overflow-hidden bg-muted shadow-xl">
                                         <img
                                           src={deck.imageUrl}
                                           alt={`${deck.name} deck`}
@@ -283,13 +291,13 @@ export default function Home() {
                                         />
                                       </div>
                                       
-                                      <div className="flex items-center gap-3">
-                                        <Icon className="w-6 h-6 text-primary" />
-                                        <h3 className="font-display text-2xl font-bold" data-testid={`text-deck-name-${deck.id}`}>
+                                      <div className="flex items-center gap-2">
+                                        <Icon className="w-5 h-5 text-primary" />
+                                        <h3 className="font-display text-lg font-bold" data-testid={`text-deck-name-${deck.id}`}>
                                           {deck.name}
                                         </h3>
                                       </div>
-                                      <p className="text-sm text-muted-foreground text-center font-serif italic" data-testid={`text-deck-description-${deck.id}`}>
+                                      <p className="text-xs text-muted-foreground text-center font-serif italic leading-tight" data-testid={`text-deck-description-${deck.id}`}>
                                         {deck.description}
                                       </p>
                                     </div>
@@ -301,65 +309,61 @@ export default function Home() {
                         })}
                       </div>
                     </div>
-                  </div>
 
-                  {/* Fixed bottom betting control panel */}
-                  <AnimatePresence>
-                    {selectedDeck && (
-                      <motion.div
-                        initial={{ y: 200, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: 200, opacity: 0 }}
-                        transition={{ type: "spring", damping: 25 }}
-                        className="fixed bottom-0 left-0 right-0 border-t-2 border-primary/30 bg-gradient-to-t from-card via-card/98 to-card/95 backdrop-blur-xl shadow-[0_-20px_60px_rgba(0,0,0,0.5)]"
-                        style={{ zIndex: 50 }}
-                      >
-                        <div className="w-full px-12 py-8">
-                          <div className="grid grid-cols-3 gap-12 items-center max-w-6xl mx-auto">
+                    {/* Betting controls - integrated into layout (not fixed) */}
+                    <AnimatePresence>
+                      {selectedDeck && (
+                        <motion.div
+                          initial={{ y: 100, opacity: 0 }}
+                          animate={{ y: 0, opacity: 1 }}
+                          exit={{ y: 100, opacity: 0 }}
+                          transition={{ type: "spring", damping: 20 }}
+                          className="border-t-2 border-primary/30 bg-gradient-to-t from-card/95 to-card/80 backdrop-blur-lg py-6"
+                        >
+                          <div className="grid grid-cols-3 gap-8 items-center max-w-5xl mx-auto">
                             {/* Wager adjustment */}
-                            <div className="flex flex-col gap-3">
-                              <h3 className="font-display text-2xl font-bold text-center">Place Your Wager</h3>
-                              <div className="flex items-center justify-center gap-6">
+                            <div className="flex flex-col gap-2">
+                              <h3 className="font-display text-lg font-bold text-center">Place Your Wager</h3>
+                              <div className="flex items-center justify-center gap-4">
                                 <Button
-                                  size="lg"
+                                  size="icon"
                                   variant="outline"
                                   onClick={() => adjustWager(-5)}
                                   disabled={currentWager <= 5}
-                                  className="aspect-square px-0"
                                   data-testid="button-decrease-wager"
                                 >
-                                  <Minus className="w-5 h-5" />
+                                  <Minus className="w-4 h-4" />
                                 </Button>
-                                <div className="text-center min-w-[160px]">
-                                  <div className="font-mono text-5xl font-bold text-primary" data-testid="text-current-wager">
+                                <div className="text-center min-w-[120px]">
+                                  <div className="font-mono text-3xl font-bold text-primary" data-testid="text-current-wager">
                                     {currentWager}
                                   </div>
-                                  <p className="text-xs text-muted-foreground mt-1 uppercase tracking-wider">Soul Essence</p>
+                                  <p className="text-xs text-muted-foreground uppercase tracking-wider">Soul Essence</p>
                                 </div>
                                 <Button
-                                  size="lg"
+                                  size="icon"
                                   variant="outline"
                                   onClick={() => adjustWager(5)}
                                   disabled={currentWager >= essence}
-                                  className="aspect-square px-0"
                                   data-testid="button-increase-wager"
                                 >
-                                  <Plus className="w-5 h-5" />
+                                  <Plus className="w-4 h-4" />
                                 </Button>
                               </div>
                             </div>
 
                             {/* Quick wager buttons */}
-                            <div className="flex flex-col gap-3">
-                              <p className="text-sm text-muted-foreground text-center uppercase tracking-wider">Quick Wager</p>
-                              <div className="grid grid-cols-6 gap-2">
+                            <div className="flex flex-col gap-2">
+                              <p className="text-xs text-muted-foreground text-center uppercase tracking-wider">Quick Wager</p>
+                              <div className="grid grid-cols-6 gap-1.5">
                                 {ESSENCE_AMOUNTS.map((amount) => (
                                   <Button
                                     key={amount}
                                     variant="secondary"
+                                    size="sm"
                                     onClick={() => setCurrentWager(Math.min(amount, essence))}
                                     disabled={amount > essence}
-                                    className="font-mono font-bold text-sm"
+                                    className="font-mono font-bold text-xs px-2"
                                     data-testid={`button-essence-${amount}`}
                                   >
                                     {amount}
@@ -374,18 +378,18 @@ export default function Home() {
                                 size="lg"
                                 onClick={handleStartBattle}
                                 disabled={currentWager <= 0 || currentWager > essence}
-                                className="px-16 py-6 text-xl font-display shadow-[0_0_40px_rgba(168,85,247,0.6)] hover:shadow-[0_0_60px_rgba(168,85,247,0.8)]"
+                                className="px-12 py-5 text-lg font-display shadow-[0_0_30px_rgba(168,85,247,0.6)] hover:shadow-[0_0_40px_rgba(168,85,247,0.8)]"
                                 data-testid="button-start-battle"
                               >
-                                <Sparkles className="w-6 h-6 mr-3" />
-                                Enter Battle Arena
+                                <Sparkles className="w-5 h-5 mr-2" />
+                                Enter Battle
                               </Button>
                             </div>
                           </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
                 </motion.div>
               )}
 
