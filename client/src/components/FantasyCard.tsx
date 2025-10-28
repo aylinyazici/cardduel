@@ -7,6 +7,7 @@ interface FantasyCardProps {
   isWinner?: boolean;
   isLoser?: boolean;
   deckType?: string;
+  isPlayer?: boolean;
 }
 
 const DECK_COLORS = {
@@ -28,9 +29,14 @@ export default function FantasyCard({
   isWinner = false,
   isLoser = false,
   deckType = "deck1",
+  isPlayer = false,
 }: FantasyCardProps) {
   const gradientClass = DECK_COLORS[deckType as keyof typeof DECK_COLORS] || DECK_COLORS.deck1;
   const glowClass = DECK_GLOWS[deckType as keyof typeof DECK_GLOWS] || DECK_GLOWS.deck1;
+
+  // Calculate slap direction: player card moves right, opponent card moves left
+  const slapDirection = isPlayer ? 1 : -1;
+  const slapDistance = 150; // pixels to move
 
   return (
     <div className="relative w-full max-w-xs aspect-[3/4]" data-testid="card-container">
@@ -38,22 +44,51 @@ export default function FantasyCard({
         className="w-full h-full relative"
         animate={{ 
           rotateY: isRevealed ? 180 : 0,
-          // Slap animation for winner - move forward and rotate slightly
+          // Dramatic slap animation for winner - moves towards opponent
           ...(isWinner && isRevealed ? {
-            z: 100,
-            scale: 1.15,
-            rotateZ: -5,
+            x: slapDistance * slapDirection,
+            y: -30,
+            z: 120,
+            scale: 1.25,
+            rotateZ: -8 * slapDirection,
           } : {}),
         }}
         transition={{ 
-          duration: 0.5, 
-          ease: "easeOut",
-          // Additional spring animation for the slap effect
+          rotateY: {
+            duration: 0.6,
+            ease: "easeOut",
+          },
+          // Slap animation - dramatic spring with windup
           ...(isWinner && isRevealed ? {
-            type: "spring",
-            stiffness: 200,
-            damping: 15,
-            delay: 0.5,
+            x: {
+              delay: 0.7,
+              type: "spring",
+              stiffness: 150,
+              damping: 12,
+            },
+            y: {
+              delay: 0.7,
+              type: "spring",
+              stiffness: 180,
+              damping: 14,
+            },
+            z: {
+              delay: 0.7,
+              duration: 0.4,
+              ease: "easeOut",
+            },
+            scale: {
+              delay: 0.7,
+              type: "spring",
+              stiffness: 200,
+              damping: 15,
+            },
+            rotateZ: {
+              delay: 0.7,
+              type: "spring",
+              stiffness: 160,
+              damping: 13,
+            }
           } : {})
         }}
         style={{ transformStyle: "preserve-3d" }}
@@ -93,7 +128,7 @@ export default function FantasyCard({
               <motion.div
                 initial={{ scale: 0, rotate: -180, y: -100 }}
                 animate={{ scale: 1, rotate: 0, y: 0 }}
-                transition={{ delay: 0.8, type: "spring", stiffness: 300, damping: 20 }}
+                transition={{ delay: 1.1, type: "spring", stiffness: 300, damping: 20 }}
                 className="absolute -top-6 left-1/2 -translate-x-1/2 bg-green-500 text-white px-6 py-2 rounded-full text-lg font-bold shadow-lg z-50"
                 data-testid="badge-winner"
               >
@@ -104,7 +139,7 @@ export default function FantasyCard({
               <motion.div
                 initial={{ scale: 0, y: -100 }}
                 animate={{ scale: 1, y: 0 }}
-                transition={{ delay: 0.8, type: "spring" }}
+                transition={{ delay: 1.1, type: "spring" }}
                 className="absolute -top-6 left-1/2 -translate-x-1/2 bg-red-500 text-white px-6 py-2 rounded-full text-lg font-bold shadow-lg z-50"
                 data-testid="badge-loser"
               >

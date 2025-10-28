@@ -69,12 +69,20 @@ export default function Home() {
   const [showWinAnimation, setShowWinAnimation] = useState(false);
   const [lastRoundEarnings, setLastRoundEarnings] = useState(0);
 
-  // Custom image states
+  // Custom image states (persisted)
   const [customLogo, setCustomLogo] = useState<string | null>(null);
   const [customDeck1, setCustomDeck1] = useState<string | null>(null);
   const [customDeck2, setCustomDeck2] = useState<string | null>(null);
   const [customDeck3, setCustomDeck3] = useState<string | null>(null);
   const [customBackground, setCustomBackground] = useState<string | null>(null);
+  
+  // Temporary image states (for dialog editing)
+  const [tempLogo, setTempLogo] = useState<string | null>(null);
+  const [tempDeck1, setTempDeck1] = useState<string | null>(null);
+  const [tempDeck2, setTempDeck2] = useState<string | null>(null);
+  const [tempDeck3, setTempDeck3] = useState<string | null>(null);
+  const [tempBackground, setTempBackground] = useState<string | null>(null);
+  
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   // Load custom images from localStorage on mount
@@ -92,38 +100,45 @@ export default function Home() {
     if (savedBackground) setCustomBackground(savedBackground);
   }, []);
 
-  // Save custom images to localStorage when they change
-  const saveCustomImage = (key: string, value: string | null) => {
-    if (value) {
-      localStorage.setItem(key, value);
-    } else {
-      localStorage.removeItem(key);
+  // Initialize temp state when dialog opens
+  const handleOpenSettings = (open: boolean) => {
+    if (open) {
+      setTempLogo(customLogo);
+      setTempDeck1(customDeck1);
+      setTempDeck2(customDeck2);
+      setTempDeck3(customDeck3);
+      setTempBackground(customBackground);
     }
+    setSettingsOpen(open);
   };
 
-  const handleLogoChange = (imageUrl: string) => {
-    setCustomLogo(imageUrl);
-    saveCustomImage("customLogo", imageUrl);
-  };
-
-  const handleDeck1Change = (imageUrl: string) => {
-    setCustomDeck1(imageUrl);
-    saveCustomImage("customDeck1", imageUrl);
-  };
-
-  const handleDeck2Change = (imageUrl: string) => {
-    setCustomDeck2(imageUrl);
-    saveCustomImage("customDeck2", imageUrl);
-  };
-
-  const handleDeck3Change = (imageUrl: string) => {
-    setCustomDeck3(imageUrl);
-    saveCustomImage("customDeck3", imageUrl);
-  };
-
-  const handleBackgroundChange = (imageUrl: string) => {
-    setCustomBackground(imageUrl);
-    saveCustomImage("customBackground", imageUrl);
+  // Save changes permanently
+  const handleSaveImages = () => {
+    // Save to state
+    setCustomLogo(tempLogo);
+    setCustomDeck1(tempDeck1);
+    setCustomDeck2(tempDeck2);
+    setCustomDeck3(tempDeck3);
+    setCustomBackground(tempBackground);
+    
+    // Save to localStorage
+    if (tempLogo) localStorage.setItem("customLogo", tempLogo);
+    else localStorage.removeItem("customLogo");
+    
+    if (tempDeck1) localStorage.setItem("customDeck1", tempDeck1);
+    else localStorage.removeItem("customDeck1");
+    
+    if (tempDeck2) localStorage.setItem("customDeck2", tempDeck2);
+    else localStorage.removeItem("customDeck2");
+    
+    if (tempDeck3) localStorage.setItem("customDeck3", tempDeck3);
+    else localStorage.removeItem("customDeck3");
+    
+    if (tempBackground) localStorage.setItem("customBackground", tempBackground);
+    else localStorage.removeItem("customBackground");
+    
+    // Close dialog
+    setSettingsOpen(false);
   };
 
   // Get actual images to use (custom or default)
@@ -285,7 +300,7 @@ export default function Home() {
                 data-testid="img-card-clash-logo"
               />
               <div className="flex items-center gap-4">
-                <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+                <Dialog open={settingsOpen} onOpenChange={handleOpenSettings}>
                   <DialogTrigger asChild>
                     <Button variant="outline" size="icon" data-testid="button-settings">
                       <Settings className="w-4 h-4" />
@@ -298,54 +313,54 @@ export default function Home() {
                     <div className="grid grid-cols-2 gap-4 py-4">
                       <ImageUploader
                         label="Logo"
-                        currentImage={actualLogo}
-                        onImageChange={handleLogoChange}
-                        onReset={() => {
-                          setCustomLogo(null);
-                          saveCustomImage("customLogo", null);
-                        }}
+                        currentImage={tempLogo || actualLogo}
+                        onImageChange={setTempLogo}
+                        onReset={() => setTempLogo(null)}
                         aspectRatio="auto"
                       />
                       <ImageUploader
                         label="Background"
-                        currentImage={actualBackground}
-                        onImageChange={handleBackgroundChange}
-                        onReset={() => {
-                          setCustomBackground(null);
-                          saveCustomImage("customBackground", null);
-                        }}
+                        currentImage={tempBackground || actualBackground}
+                        onImageChange={setTempBackground}
+                        onReset={() => setTempBackground(null)}
                         aspectRatio="16/9"
                       />
                       <ImageUploader
                         label="Deck 1"
-                        currentImage={actualDeck1}
-                        onImageChange={handleDeck1Change}
-                        onReset={() => {
-                          setCustomDeck1(null);
-                          saveCustomImage("customDeck1", null);
-                        }}
+                        currentImage={tempDeck1 || actualDeck1}
+                        onImageChange={setTempDeck1}
+                        onReset={() => setTempDeck1(null)}
                         aspectRatio="3/4"
                       />
                       <ImageUploader
                         label="Deck 2"
-                        currentImage={actualDeck2}
-                        onImageChange={handleDeck2Change}
-                        onReset={() => {
-                          setCustomDeck2(null);
-                          saveCustomImage("customDeck2", null);
-                        }}
+                        currentImage={tempDeck2 || actualDeck2}
+                        onImageChange={setTempDeck2}
+                        onReset={() => setTempDeck2(null)}
                         aspectRatio="3/4"
                       />
                       <ImageUploader
                         label="Deck 3"
-                        currentImage={actualDeck3}
-                        onImageChange={handleDeck3Change}
-                        onReset={() => {
-                          setCustomDeck3(null);
-                          saveCustomImage("customDeck3", null);
-                        }}
+                        currentImage={tempDeck3 || actualDeck3}
+                        onImageChange={setTempDeck3}
+                        onReset={() => setTempDeck3(null)}
                         aspectRatio="3/4"
                       />
+                    </div>
+                    <div className="flex items-center justify-end gap-3 pt-4 border-t">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setSettingsOpen(false)}
+                        data-testid="button-cancel"
+                      >
+                        Cancel
+                      </Button>
+                      <Button 
+                        onClick={handleSaveImages}
+                        data-testid="button-save"
+                      >
+                        Save Changes
+                      </Button>
                     </div>
                   </DialogContent>
                 </Dialog>
@@ -605,6 +620,7 @@ export default function Home() {
                             isRevealed={cardsRevealed}
                             isLoser={cardsRevealed && opponentPower !== null && playerPower !== null ? opponentPower < playerPower : undefined}
                             isWinner={cardsRevealed && opponentPower !== null && playerPower !== null ? opponentPower > playerPower : undefined}
+                            isPlayer={false}
                             deckType={selectedDeck.id}
                           />
                         </motion.div>
@@ -665,6 +681,7 @@ export default function Home() {
                             isRevealed={cardsRevealed}
                             isWinner={cardsRevealed && playerPower !== null && opponentPower !== null ? playerPower > opponentPower : undefined}
                             isLoser={cardsRevealed && playerPower !== null && opponentPower !== null ? playerPower < opponentPower : undefined}
+                            isPlayer={true}
                             deckType={selectedDeck.id}
                           />
                         </motion.div>
