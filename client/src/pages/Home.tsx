@@ -51,6 +51,25 @@ const DECKS: Deck[] = [
 const BET_AMOUNTS = [5, 10, 25, 50, 100, 250];
 const generatePower = () => Math.floor(Math.random() * 100) + 1;
 
+// Fantasy opponent names for searching animation
+const OPPONENT_NAMES = [
+  "Shadow Wizard",
+  "Mystic Knight",
+  "Dark Sorcerer",
+  "Storm Mage",
+  "Fire Warlock",
+  "Ice Queen",
+  "Thunder Lord",
+  "Chaos Druid",
+  "Arcane Master",
+  "Rune Keeper",
+  "Crystal Sage",
+  "Void Walker",
+  "Phoenix Rider",
+  "Dragon Tamer",
+  "Soul Reaper"
+];
+
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>("setup");
   const [selectedDeck, setSelectedDeck] = useState<Deck | null>(null);
@@ -68,6 +87,7 @@ export default function Home() {
   const [cardsRevealed, setCardsRevealed] = useState(false);
   const [showWinAnimation, setShowWinAnimation] = useState(false);
   const [lastRoundEarnings, setLastRoundEarnings] = useState(0);
+  const [selectedOpponent, setSelectedOpponent] = useState<string>("");
 
   // Custom image states (persisted)
   const [customLogo, setCustomLogo] = useState<string | null>(null);
@@ -99,6 +119,44 @@ export default function Home() {
     if (savedDeck3) setCustomDeck3(savedDeck3);
     if (savedBackground) setCustomBackground(savedBackground);
   }, []);
+
+  // Opponent spinning animation when searching
+  useEffect(() => {
+    if (gameState === "searching") {
+      let currentIndex = 0;
+      let totalIterations = 0;
+      const maxIterations = 40; // Total number of name changes
+      let timeoutId: NodeJS.Timeout;
+      
+      const spinName = () => {
+        currentIndex = (currentIndex + 1) % OPPONENT_NAMES.length;
+        setSelectedOpponent(OPPONENT_NAMES[currentIndex]);
+        totalIterations++;
+        
+        // Calculate delay - starts fast, slows down exponentially
+        let delay = 50;
+        if (totalIterations > maxIterations * 0.7) {
+          delay = 300; // Very slow at the end
+        } else if (totalIterations > maxIterations * 0.5) {
+          delay = 150; // Medium slow
+        } else if (totalIterations > maxIterations * 0.3) {
+          delay = 80; // Start slowing down
+        }
+        
+        // Continue spinning if not done
+        if (totalIterations < maxIterations) {
+          timeoutId = setTimeout(spinName, delay);
+        }
+      };
+      
+      // Start the animation
+      spinName();
+      
+      return () => {
+        if (timeoutId) clearTimeout(timeoutId);
+      };
+    }
+  }, [gameState]);
 
   // Initialize temp state when dialog opens
   const handleOpenSettings = (open: boolean) => {
@@ -571,22 +629,41 @@ export default function Home() {
                   exit={{ opacity: 0 }}
                   className="absolute inset-0 flex items-center justify-center"
                 >
-                  <div className="text-center space-y-12">
-                    <motion.div
-                      animate={{ rotate: 360 }}
-                      transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                    >
-                      <Sparkles className="w-32 h-32 text-primary mx-auto drop-shadow-[0_0_30px_rgba(168,85,247,0.8)]" />
-                    </motion.div>
-                    <h2 className="font-display text-6xl font-bold drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]" data-testid="text-searching">
-                      Searching for Opponent...
+                  <div className="text-center space-y-8">
+                    <h2 className="font-display text-5xl font-bold drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]" data-testid="text-searching">
+                      Finding Opponent...
                     </h2>
+                    
+                    {/* Spinning opponent name display */}
+                    <div className="min-h-[200px] flex items-center justify-center">
+                      <div className="relative">
+                        <motion.div
+                          key={selectedOpponent}
+                          initial={{ y: 50, opacity: 0, scale: 0.8 }}
+                          animate={{ y: 0, opacity: 1, scale: 1 }}
+                          exit={{ y: -50, opacity: 0, scale: 0.8 }}
+                          transition={{ duration: 0.2 }}
+                          className="relative"
+                        >
+                          <div className="px-12 py-8 bg-card/80 backdrop-blur-sm border-2 border-primary/50 rounded-lg shadow-[0_0_40px_rgba(168,85,247,0.6)]">
+                            <Sparkles className="w-12 h-12 text-primary mx-auto mb-4 drop-shadow-[0_0_20px_rgba(168,85,247,0.8)]" />
+                            <div className="font-display text-4xl font-bold text-primary drop-shadow-[0_0_15px_rgba(168,85,247,0.9)]">
+                              {selectedOpponent || "Searching..."}
+                            </div>
+                          </div>
+                        </motion.div>
+                        
+                        {/* Glow effect */}
+                        <div className="absolute inset-0 bg-primary/20 blur-3xl -z-10 rounded-full"></div>
+                      </div>
+                    </div>
+
                     <div className="max-w-2xl mx-auto">
                       <motion.div
                         initial={{ width: 0 }}
                         animate={{ width: "100%" }}
                         transition={{ duration: 2.5 }}
-                        className="h-3 bg-primary rounded-full shadow-[0_0_20px_rgba(168,85,247,0.8)]"
+                        className="h-2 bg-primary rounded-full shadow-[0_0_20px_rgba(168,85,247,0.8)]"
                       ></motion.div>
                     </div>
                   </div>
