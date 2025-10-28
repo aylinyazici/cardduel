@@ -8,17 +8,23 @@ The application is built as a full-stack web game with a React frontend and Expr
 
 ## Recent Changes (October 28, 2025)
 
-### Card Clash Rebranding & Feature Updates
-- **Game Branding**: Renamed to "Card Clash" with custom logo replacing text title
-- **New Deck Designs**: Generated three new fantasy deck backs:
-  - Elemental Fire: Ruby red with flame patterns and glowing embers
-  - Celestial Oracle: Deep blue with star/constellation patterns and cosmic energy
-  - Shadow Realm: Purple/black with gothic patterns and shadow magic
-- **3D Deck Boxes**: Decks now appear as hovering stacks of 8 layered cards with perspective depth (translateZ effects)
-- **16:9 Aspect Ratio**: Fixed aspect ratio container (`177.78vh` max-width, `56.25vw` max-height) for consistent viewing
-- **Battle Screen Fix**: Both player and opponent cards now clearly visible (opponent top, player bottom)
-- **Win Animations**: Added green border flash and earnings display (+$X) when player wins a round (2-second animation)
-- **Fixed bottom control panels**: Betting controls and battle action buttons fixed to viewport bottom, spanning full width
+### Latest Update: No-Scroll Layout Redesign
+- **NO SCROLLING**: Complete redesign to fit everything in fixed 16:9 viewport without any scrolling
+- **Compact Header Logo**: Small PNG logo (48px height) positioned at top-left of header (not large hero image)
+- **Better Deck Designs**: Generated three new intricate fantasy card back designs (PNG format):
+  - Elemental Fire: Ornate phoenix and flame design with rich red/gold colors
+  - Celestial Oracle: Crescent moon and stars with deep blue/silver colors
+  - Shadow Realm: Dark skull/void portal with purple/black gothic design
+- **Integrated Layout**: Betting panel flows naturally in layout (not fixed overlay) so everything is visible
+- **Compact Deck Presentation**: Reduced deck box depth (6 layers) and spacing for better fit
+- **Header Bar**: Shows logo on left, Soul Essence balance on right
+
+### Previous Updates
+- **Game Branding**: Renamed to "Card Clash" with custom logo
+- **3D Deck Boxes**: Decks appear as hovering stacks of cards with perspective depth (translateZ effects)
+- **16:9 Aspect Ratio**: Fixed aspect ratio container (`177.78vh` max-width, `56.25vw` max-height) with overflow-hidden
+- **Battle Screen**: Both player and opponent cards clearly visible (opponent top, player bottom)
+- **Win Animations**: Green border flash and earnings display (+$X) when player wins a round (2-second animation)
 - **Table-view battle layout**: Full-width layout with opponent card at top, player card at bottom
 - **Card mechanics**: Power-based system (1-100 power levels), highest power wins
 - **Game flow**: "Searching for opponent" loading screen before battle begins
