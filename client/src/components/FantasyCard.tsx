@@ -34,8 +34,8 @@ export default function FantasyCard({
   const gradientClass = DECK_COLORS[deckType as keyof typeof DECK_COLORS] || DECK_COLORS.deck1;
   const glowClass = DECK_GLOWS[deckType as keyof typeof DECK_GLOWS] || DECK_GLOWS.deck1;
 
-  // Both cards use the same victory animation
-  const slapDirection = -1;
+  // Calculate slap direction: player card moves right, opponent card moves left
+  const slapDirection = isPlayer ? 1 : -1;
   const slapDistance = 180; // pixels to move - increased for more dramatic effect
 
   return (
@@ -128,7 +128,7 @@ export default function FantasyCard({
           style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}
         >
           <div className={`w-full h-full bg-gradient-to-br ${gradientClass} flex flex-col items-center justify-center p-8 relative rounded-md`} data-testid="card-face">
-            <div className="absolute inset-0 bg-black/10 rounded-md"></div>
+            <div className="absolute inset-0 bg-card/20 backdrop-blur-sm rounded-md"></div>
             
             <div className="relative z-10 text-center">
               <p className="text-sm font-serif italic text-white/80 mb-2">Power</p>
