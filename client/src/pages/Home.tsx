@@ -423,7 +423,7 @@ export default function Home() {
                               style={{ 
                                 transformStyle: "preserve-3d",
                               }}
-                              onClick={() => setSelectedDeck(deck)}
+                              onClick={() => setSelectedDeck(selectedDeck?.id === deck.id ? null : deck)}
                               data-testid={`card-deck-${deck.id}`}
                             >
                               {/* 3D Deck Box Effect - 6 stacked cards for compact view */}
