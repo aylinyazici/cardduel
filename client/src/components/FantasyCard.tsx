@@ -36,21 +36,22 @@ export default function FantasyCard({
 
   // Calculate slap direction: player card moves right, opponent card moves left
   const slapDirection = isPlayer ? 1 : -1;
-  const slapDistance = 150; // pixels to move
+  const slapDistance = 180; // pixels to move - increased for more dramatic effect
 
   return (
-    <div className="relative w-full max-w-xs aspect-[3/4]" data-testid="card-container">
+    <div className="relative w-full max-w-xs aspect-[3/4] overflow-visible" data-testid="card-container">
       <motion.div
         className="w-full h-full relative"
+        initial={false}
         animate={{ 
           rotateY: isRevealed ? 180 : 0,
-          // Dramatic slap animation for winner - moves towards opponent
+          // Dramatic slap animation for winner - moves towards opponent with windup
           ...(isWinner && isRevealed ? {
-            x: slapDistance * slapDirection,
-            y: -30,
-            z: 120,
-            scale: 1.25,
-            rotateZ: -8 * slapDirection,
+            x: [0, -10 * slapDirection, slapDistance * slapDirection],
+            y: [0, 5, -40],
+            z: [0, 0, 150],
+            scale: [1, 0.95, 1.3],
+            rotateZ: [0, 2 * slapDirection, -10 * slapDirection],
           } : {}),
         }}
         transition={{ 
@@ -62,32 +63,33 @@ export default function FantasyCard({
           ...(isWinner && isRevealed ? {
             x: {
               delay: 0.7,
-              type: "spring",
-              stiffness: 150,
-              damping: 12,
+              times: [0, 0.15, 1],
+              duration: 0.8,
+              ease: [0.34, 1.56, 0.64, 1],
             },
             y: {
               delay: 0.7,
-              type: "spring",
-              stiffness: 180,
-              damping: 14,
+              times: [0, 0.2, 1],
+              duration: 0.7,
+              ease: "easeOut",
             },
             z: {
               delay: 0.7,
-              duration: 0.4,
+              times: [0, 0.3, 1],
+              duration: 0.6,
               ease: "easeOut",
             },
             scale: {
               delay: 0.7,
-              type: "spring",
-              stiffness: 200,
-              damping: 15,
+              times: [0, 0.1, 1],
+              duration: 0.7,
+              ease: "easeOut",
             },
             rotateZ: {
               delay: 0.7,
-              type: "spring",
-              stiffness: 160,
-              damping: 13,
+              times: [0, 0.2, 1],
+              duration: 0.7,
+              ease: [0.34, 1.56, 0.64, 1],
             }
           } : {})
         }}
@@ -126,10 +128,20 @@ export default function FantasyCard({
             {/* Victory/Defeat badges - positioned OUTSIDE overflow to prevent clipping */}
             {isWinner && (
               <motion.div
-                initial={{ scale: 0, rotate: -180, y: -100 }}
-                animate={{ scale: 1, rotate: 0, y: 0 }}
-                transition={{ delay: 1.1, type: "spring", stiffness: 300, damping: 20 }}
-                className="absolute -top-6 left-1/2 -translate-x-1/2 bg-green-500 text-white px-6 py-2 rounded-full text-lg font-bold shadow-lg z-50"
+                initial={{ scale: 0, rotate: -180, y: -100, opacity: 0 }}
+                animate={{ 
+                  scale: [0, 1.2, 1],
+                  rotate: [-180, 20, 0],
+                  y: [-100, -10, 0],
+                  opacity: [0, 1, 1]
+                }}
+                transition={{ 
+                  delay: 1.0,
+                  duration: 0.6,
+                  times: [0, 0.6, 1],
+                  ease: "easeOut"
+                }}
+                className="absolute -top-8 left-1/2 -translate-x-1/2 bg-green-500 text-white px-6 py-2 rounded-full text-lg font-bold shadow-[0_0_30px_rgba(34,197,94,0.8)] z-50"
                 data-testid="badge-winner"
               >
                 VICTORY
@@ -137,10 +149,19 @@ export default function FantasyCard({
             )}
             {isLoser && (
               <motion.div
-                initial={{ scale: 0, y: -100 }}
-                animate={{ scale: 1, y: 0 }}
-                transition={{ delay: 1.1, type: "spring" }}
-                className="absolute -top-6 left-1/2 -translate-x-1/2 bg-red-500 text-white px-6 py-2 rounded-full text-lg font-bold shadow-lg z-50"
+                initial={{ scale: 0, y: -100, opacity: 0 }}
+                animate={{ 
+                  scale: [0, 1.15, 1],
+                  y: [-100, -5, 0],
+                  opacity: [0, 1, 1]
+                }}
+                transition={{ 
+                  delay: 1.0,
+                  duration: 0.5,
+                  times: [0, 0.6, 1],
+                  ease: "easeOut"
+                }}
+                className="absolute -top-8 left-1/2 -translate-x-1/2 bg-red-500 text-white px-6 py-2 rounded-full text-lg font-bold shadow-[0_0_30px_rgba(239,68,68,0.8)] z-50"
                 data-testid="badge-loser"
               >
                 DEFEAT

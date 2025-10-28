@@ -21,6 +21,8 @@ import deck1 from "@assets/generated_images/Blue_swirl_deck_ornate_gold_be4e3344
 import deck2 from "@assets/generated_images/Red_diamond_deck_ornate_gold_8368f04c.png";
 import deck3 from "@assets/generated_images/Green_leaf_deck_ornate_gold_844e707e.png";
 import woodenBackground from "@assets/generated_images/Wooden_table_background_texture_2e7b66e6.png";
+import playerAvatar from "@assets/generated_images/Player_profile_avatar_6c38a77c.png";
+import opponentAvatars from "@assets/generated_images/Opponent_profile_avatars_collection_efdfc651.png";
 
 type GameState = "setup" | "searching" | "battle" | "victory";
 
@@ -88,6 +90,7 @@ export default function Home() {
   const [showWinAnimation, setShowWinAnimation] = useState(false);
   const [lastRoundEarnings, setLastRoundEarnings] = useState(0);
   const [selectedOpponent, setSelectedOpponent] = useState<string>("");
+  const [wheelOffset, setWheelOffset] = useState(0);
 
   // Custom image states (persisted)
   const [customLogo, setCustomLogo] = useState<string | null>(null);
@@ -120,41 +123,46 @@ export default function Home() {
     if (savedBackground) setCustomBackground(savedBackground);
   }, []);
 
-  // Opponent spinning animation when searching
+  // Opponent spinning wheel animation when searching - FPS independent
   useEffect(() => {
     if (gameState === "searching") {
-      let currentIndex = 0;
-      let totalIterations = 0;
-      const maxIterations = 40; // Total number of name changes
-      let timeoutId: NodeJS.Timeout;
+      let animationId: number;
+      const totalDuration = 2500; // Total animation time in ms
+      const startTime = performance.now();
+      const totalDistance = 3000; // Total pixels to travel
       
-      const spinName = () => {
-        currentIndex = (currentIndex + 1) % OPPONENT_NAMES.length;
+      const animateWheel = (currentTime: number) => {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / totalDuration, 1);
+        
+        // Ease out cubic for deceleration
+        const easeOut = 1 - Math.pow(1 - progress, 3);
+        
+        // Calculate offset based on time, not frames (FPS independent)
+        const currentOffset = totalDistance * easeOut;
+        setWheelOffset(currentOffset);
+        
+        // Update selected opponent based on wheel position
+        const itemHeight = 140; // Height of each opponent slot
+        const currentIndex = Math.floor(currentOffset / itemHeight) % OPPONENT_NAMES.length;
         setSelectedOpponent(OPPONENT_NAMES[currentIndex]);
-        totalIterations++;
         
-        // Calculate delay - starts fast, slows down exponentially
-        let delay = 50;
-        if (totalIterations > maxIterations * 0.7) {
-          delay = 300; // Very slow at the end
-        } else if (totalIterations > maxIterations * 0.5) {
-          delay = 150; // Medium slow
-        } else if (totalIterations > maxIterations * 0.3) {
-          delay = 80; // Start slowing down
-        }
-        
-        // Continue spinning if not done
-        if (totalIterations < maxIterations) {
-          timeoutId = setTimeout(spinName, delay);
+        // Continue animation if not done
+        if (progress < 1) {
+          animationId = requestAnimationFrame(animateWheel);
         }
       };
       
       // Start the animation
-      spinName();
+      animationId = requestAnimationFrame(animateWheel);
       
       return () => {
-        if (timeoutId) clearTimeout(timeoutId);
+        if (animationId) cancelAnimationFrame(animationId);
       };
+    } else {
+      // Reset when not searching
+      setWheelOffset(0);
+      setSelectedOpponent("");
     }
   }, [gameState]);
 
@@ -439,7 +447,7 @@ export default function Home() {
             />
           )}
 
-          <main className="flex-1 relative overflow-hidden">
+          <main className="flex-1 relative" style={{ overflow: 'clip' }}>
             <AnimatePresence mode="wait">
               {gameState === "setup" && (
                 <motion.div
@@ -627,45 +635,112 @@ export default function Home() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 flex items-center justify-center"
+                  className="absolute inset-0 flex flex-col items-center justify-center"
                 >
-                  <div className="text-center space-y-8">
-                    <h2 className="font-display text-5xl font-bold drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]" data-testid="text-searching">
-                      Finding Opponent...
-                    </h2>
-                    
-                    {/* Spinning opponent name display */}
-                    <div className="min-h-[200px] flex items-center justify-center">
-                      <div className="relative">
-                        <motion.div
-                          key={selectedOpponent}
-                          initial={{ y: 50, opacity: 0, scale: 0.8 }}
-                          animate={{ y: 0, opacity: 1, scale: 1 }}
-                          exit={{ y: -50, opacity: 0, scale: 0.8 }}
-                          transition={{ duration: 0.2 }}
-                          className="relative"
-                        >
-                          <div className="px-12 py-8 bg-card/80 backdrop-blur-sm border-2 border-primary/50 rounded-lg shadow-[0_0_40px_rgba(168,85,247,0.6)]">
-                            <Sparkles className="w-12 h-12 text-primary mx-auto mb-4 drop-shadow-[0_0_20px_rgba(168,85,247,0.8)]" />
-                            <div className="font-display text-4xl font-bold text-primary drop-shadow-[0_0_15px_rgba(168,85,247,0.9)]">
-                              {selectedOpponent || "Searching..."}
-                            </div>
-                          </div>
-                        </motion.div>
-                        
-                        {/* Glow effect */}
-                        <div className="absolute inset-0 bg-primary/20 blur-3xl -z-10 rounded-full"></div>
+                  <h2 className="font-display text-4xl font-bold mb-8 drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]" data-testid="text-searching">
+                    Searching for Opponent
+                  </h2>
+                  
+                  {/* VS Layout */}
+                  <div className="flex items-center gap-16">
+                    {/* Player Avatar (Left) */}
+                    <motion.div
+                      initial={{ x: -100, opacity: 0, scale: 0.8 }}
+                      animate={{ x: 0, opacity: 1, scale: 1 }}
+                      transition={{ type: "spring", stiffness: 100, delay: 0.2 }}
+                      className="flex flex-col items-center gap-3"
+                    >
+                      <div className="w-48 h-48 rounded-full overflow-hidden border-4 border-primary shadow-[0_0_40px_rgba(168,85,247,0.8)]">
+                        <img 
+                          src={playerAvatar} 
+                          alt="Player" 
+                          className="w-full h-full object-cover"
+                        />
                       </div>
-                    </div>
+                      <div className="font-display text-2xl font-bold text-primary drop-shadow-[0_0_15px_rgba(168,85,247,0.9)]">
+                        You
+                      </div>
+                    </motion.div>
 
-                    <div className="max-w-2xl mx-auto">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: "100%" }}
-                        transition={{ duration: 2.5 }}
-                        className="h-2 bg-primary rounded-full shadow-[0_0_20px_rgba(168,85,247,0.8)]"
-                      ></motion.div>
-                    </div>
+                    {/* VS Text (Center) */}
+                    <motion.div
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ type: "spring", stiffness: 200, delay: 0.4 }}
+                      className="relative"
+                    >
+                      <div className="font-display text-7xl font-bold text-primary drop-shadow-[0_0_30px_rgba(168,85,247,1)]">
+                        VS
+                      </div>
+                      <div className="absolute inset-0 bg-primary/30 blur-3xl -z-10"></div>
+                    </motion.div>
+
+                    {/* Opponent Wheel (Right) */}
+                    <motion.div
+                      initial={{ x: 100, opacity: 0, scale: 0.8 }}
+                      animate={{ x: 0, opacity: 1, scale: 1 }}
+                      transition={{ type: "spring", stiffness: 100, delay: 0.2 }}
+                      className="flex flex-col items-center gap-3"
+                    >
+                      <div className="relative w-48 h-48 overflow-hidden rounded-full border-4 border-primary shadow-[0_0_40px_rgba(168,85,247,0.8)]">
+                        {/* Vertical spinning wheel */}
+                        <div 
+                          className="absolute left-0 right-0"
+                          style={{
+                            transform: `translateY(-${wheelOffset % (OPPONENT_NAMES.length * 140)}px)`,
+                            transition: 'transform 0.05s linear'
+                          }}
+                        >
+                          {/* Render multiple copies for seamless loop */}
+                          {[...Array(3)].map((_, copyIndex) => (
+                            <div key={copyIndex}>
+                              {OPPONENT_NAMES.map((name, index) => {
+                                const globalIndex = copyIndex * OPPONENT_NAMES.length + index;
+                                const isCenter = Math.abs((wheelOffset / 140) - globalIndex) < 0.5;
+                                
+                                return (
+                                  <div
+                                    key={`${copyIndex}-${index}`}
+                                    className={`h-[140px] flex items-center justify-center transition-all duration-150 ${
+                                      isCenter ? 'opacity-100 scale-110' : 'opacity-40 scale-90'
+                                    }`}
+                                  >
+                                    <div className="w-32 h-32 rounded-full overflow-hidden bg-card/80 border-2 border-primary/30 flex items-center justify-center">
+                                      <img 
+                                        src={opponentAvatars} 
+                                        alt={name}
+                                        className="w-full h-full object-cover"
+                                        style={{
+                                          objectPosition: `${(index % 4) * 33.33}% ${Math.floor(index / 4) * 33.33}%`
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                        
+                        {/* Center indicator overlay */}
+                        <div className="absolute inset-0 pointer-events-none">
+                          <div className="absolute top-1/2 left-0 right-0 h-px bg-primary/50 -translate-y-1/2"></div>
+                        </div>
+                      </div>
+                      <div className="font-display text-2xl font-bold text-primary drop-shadow-[0_0_15px_rgba(168,85,247,0.9)] min-h-[2rem]">
+                        {selectedOpponent || "???"}
+                      </div>
+                    </motion.div>
+                  </div>
+
+                  {/* Progress bar */}
+                  <div className="max-w-2xl w-full mx-auto mt-8">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: "100%" }}
+                      transition={{ duration: 2.5 }}
+                      className="h-2 bg-primary rounded-full shadow-[0_0_20px_rgba(168,85,247,0.8)]"
+                    ></motion.div>
                   </div>
                 </motion.div>
               )}
@@ -675,10 +750,10 @@ export default function Home() {
                   key="battle"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="absolute inset-0 flex flex-col px-6 py-4"
+                  className="absolute inset-0 flex flex-col px-6 py-4 overflow-visible"
                 >
                   {/* Side-by-side battle layout */}
-                  <div className="flex-1 flex items-center justify-center gap-12 min-h-0">
+                  <div className="flex-1 flex items-center justify-center gap-12 min-h-0 overflow-visible">
                     {/* Left side - Opponent */}
                     <motion.div
                       initial={{ x: -100, opacity: 0 }}
