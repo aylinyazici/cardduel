@@ -121,8 +121,8 @@ export default function FantasyCard({
 
         <div
           className={`absolute inset-0 rounded-md ${
-            isWinner ? "ring-4 ring-green-500 shadow-[0_0_40px_rgba(34,197,94,0.6)]" : 
-            isLoser ? "ring-4 ring-red-500 shadow-[0_0_40px_rgba(239,68,68,0.6)]" : 
+            isWinner ? "shadow-[0_0_40px_rgba(34,197,94,0.9),0_0_0_4px_rgba(34,197,94,1)]" : 
+            isLoser ? "shadow-[0_0_40px_rgba(239,68,68,0.9),0_0_0_4px_rgba(239,68,68,1)]" : 
             glowClass
           }`}
           style={{ backfaceVisibility: "hidden", transform: "rotateY(180deg)" }}

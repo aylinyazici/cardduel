@@ -238,6 +238,7 @@ export default function Home() {
       setCredits(credits - currentBet);
       setGameState("searching");
       
+      // Wheel spins for 2500ms, then show matched opponent for 2000ms before battle
       setTimeout(() => {
         setGameState("battle");
         setCurrentRound(1);
@@ -246,7 +247,7 @@ export default function Home() {
         setCreditsWon(0);
         setRoundResults([]);
         startNewRound();
-      }, 3000);
+      }, 4500);
     }
   };
 
@@ -738,7 +739,7 @@ export default function Home() {
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: "100%" }}
-                      transition={{ duration: 2.5 }}
+                      transition={{ duration: 4.5 }}
                       className="h-2 bg-primary rounded-full shadow-[0_0_20px_rgba(168,85,247,0.8)]"
                     ></motion.div>
                   </div>
