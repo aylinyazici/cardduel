@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Sparkles, Minus, Plus, Settings } from "lucide-react";
@@ -21,8 +21,8 @@ import deck1 from "@assets/deck 1_1761669196097.png";
 import deck2 from "@assets/deck 2_1761669201158.png";
 import deck3 from "@assets/deck 3_1761669203227.png";
 import woodenBackground from "@assets/background_1761669193656.jpg";
-import playerAvatar from "@assets/generated_images/Player_profile_avatar_6c38a77c.png";
-import opponentAvatars from "@assets/generated_images/Opponent_profile_avatars_collection_efdfc651.png";
+import playerAvatar from "@assets/generated_images/Player_hero_portrait_fantasy_1a9202d7.png";
+import opponentAvatars from "@assets/generated_images/Opponent_villain_portraits_collection_977e0dd7.png";
 
 type GameState = "setup" | "searching" | "battle" | "victory";
 
@@ -108,6 +108,17 @@ export default function Home() {
   
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  // Stable particle positions for searching screen (prevents re-render jitter)
+  const particles = useMemo(() => {
+    return [...Array(20)].map(() => ({
+      startX: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1920),
+      startY: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1080),
+      endX: Math.random() * (typeof window !== 'undefined' ? window.innerWidth : 1920),
+      endY: Math.random() * (typeof window !== 'undefined' ? window.innerHeight : 1080),
+      duration: 3 + Math.random() * 2,
+    }));
+  }, []); // Empty dependency array ensures particles are only created once
+
   // Load custom images from localStorage on mount
   useEffect(() => {
     const savedLogo = localStorage.getItem("customLogo");
@@ -143,7 +154,7 @@ export default function Home() {
         setWheelOffset(currentOffset);
         
         // Update selected opponent based on wheel position
-        const itemHeight = 140; // Height of each opponent slot
+        const itemHeight = 224; // Height of each opponent slot (56px card height × 4)
         const currentIndex = Math.floor(currentOffset / itemHeight) % OPPONENT_NAMES.length;
         setSelectedOpponent(OPPONENT_NAMES[currentIndex]);
         
@@ -636,112 +647,242 @@ export default function Home() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="absolute inset-0 flex flex-col items-center justify-center"
+                  className="absolute inset-0 flex flex-col items-center justify-center px-8"
                 >
-                  <h2 className="font-display text-4xl font-bold mb-8 drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)]" data-testid="text-searching">
-                    Searching for Opponent
-                  </h2>
-                  
-                  {/* VS Layout */}
-                  <div className="flex items-center gap-16">
-                    {/* Player Avatar (Left) */}
+                  {/* Animated background particles */}
+                  <div className="absolute inset-0 overflow-hidden pointer-events-none">
+                    {particles.map((particle, i) => (
+                      <motion.div
+                        key={i}
+                        className="absolute w-2 h-2 bg-primary/20 rounded-full"
+                        initial={{
+                          x: particle.startX,
+                          y: particle.startY,
+                        }}
+                        animate={{
+                          x: particle.endX,
+                          y: particle.endY,
+                        }}
+                        transition={{
+                          duration: particle.duration,
+                          repeat: Infinity,
+                          repeatType: "reverse",
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Title with glow effect */}
+                  <motion.div
+                    initial={{ y: -50, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    transition={{ type: "spring", delay: 0.1 }}
+                    className="mb-12 text-center relative"
+                  >
+                    <h2 className="font-display text-5xl font-bold bg-gradient-to-r from-primary via-purple-400 to-primary bg-clip-text text-transparent drop-shadow-[0_0_30px_rgba(168,85,247,0.8)]" data-testid="text-searching">
+                      Searching for Opponent
+                    </h2>
                     <motion.div
-                      initial={{ x: -100, opacity: 0, scale: 0.8 }}
-                      animate={{ x: 0, opacity: 1, scale: 1 }}
-                      transition={{ type: "spring", stiffness: 100, delay: 0.2 }}
-                      className="flex flex-col items-center gap-3"
+                      animate={{ scale: [1, 1.2, 1] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                      className="absolute inset-0 bg-primary/20 blur-3xl -z-10"
+                    />
+                  </motion.div>
+                  
+                  {/* VS Battle Cards Layout */}
+                  <div className="flex items-center justify-center gap-24 mb-12">
+                    {/* Player Card (Left) */}
+                    <motion.div
+                      initial={{ x: -200, opacity: 0, rotateY: -90 }}
+                      animate={{ x: 0, opacity: 1, rotateY: 0 }}
+                      transition={{ type: "spring", stiffness: 80, delay: 0.3 }}
+                      className="relative"
                     >
-                      <div className="w-48 h-48 rounded-full overflow-hidden border-4 border-primary shadow-[0_0_40px_rgba(168,85,247,0.8)]">
-                        <img 
-                          src={playerAvatar} 
-                          alt="Player" 
-                          className="w-full h-full object-cover"
-                        />
+                      {/* Ornate frame */}
+                      <div className="relative bg-gradient-to-br from-blue-900/50 via-blue-800/30 to-blue-900/50 p-1 rounded-xl shadow-[0_0_60px_rgba(59,130,246,0.6)] backdrop-blur-sm border-2 border-blue-400/50">
+                        <div className="relative bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg p-4">
+                          {/* Avatar with ornate border */}
+                          <div className="relative mb-3">
+                            <motion.div
+                              animate={{ 
+                                boxShadow: [
+                                  "0 0 30px rgba(59,130,246,0.6)",
+                                  "0 0 50px rgba(59,130,246,0.9)",
+                                  "0 0 30px rgba(59,130,246,0.6)",
+                                ]
+                              }}
+                              transition={{ duration: 2, repeat: Infinity }}
+                              className="w-56 h-56 rounded-lg overflow-hidden border-4 border-blue-400"
+                            >
+                              <img 
+                                src={playerAvatar} 
+                                alt="Player" 
+                                className="w-full h-full object-cover"
+                              />
+                            </motion.div>
+                            {/* Corner decorations */}
+                            <div className="absolute -top-2 -left-2 w-4 h-4 border-t-4 border-l-4 border-blue-300"></div>
+                            <div className="absolute -top-2 -right-2 w-4 h-4 border-t-4 border-r-4 border-blue-300"></div>
+                            <div className="absolute -bottom-2 -left-2 w-4 h-4 border-b-4 border-l-4 border-blue-300"></div>
+                            <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-4 border-r-4 border-blue-300"></div>
+                          </div>
+                          
+                          {/* Name plate */}
+                          <div className="bg-gradient-to-r from-blue-600 to-blue-500 rounded-md py-2 px-4 text-center border-2 border-blue-300/50">
+                            <div className="font-display text-2xl font-bold text-white drop-shadow-lg">
+                              HERO
+                            </div>
+                            <div className="text-xs text-blue-100 font-medium uppercase tracking-wider">
+                              Your Champion
+                            </div>
+                          </div>
+                        </div>
                       </div>
-                      <div className="font-display text-2xl font-bold text-primary drop-shadow-[0_0_15px_rgba(168,85,247,0.9)]">
-                        You
-                      </div>
+                      
+                      {/* Floating glow effect */}
+                      <motion.div
+                        animate={{ opacity: [0.5, 0.8, 0.5] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                        className="absolute inset-0 bg-blue-500/20 blur-3xl -z-10 rounded-xl"
+                      />
                     </motion.div>
 
-                    {/* VS Text (Center) */}
+                    {/* VS Badge (Center) */}
                     <motion.div
                       initial={{ scale: 0, rotate: -180 }}
                       animate={{ scale: 1, rotate: 0 }}
-                      transition={{ type: "spring", stiffness: 200, delay: 0.4 }}
-                      className="relative"
+                      transition={{ type: "spring", stiffness: 150, delay: 0.6 }}
+                      className="relative z-10"
                     >
-                      <div className="font-display text-7xl font-bold text-primary drop-shadow-[0_0_30px_rgba(168,85,247,1)]">
-                        VS
-                      </div>
-                      <div className="absolute inset-0 bg-primary/30 blur-3xl -z-10"></div>
+                      <motion.div
+                        animate={{ 
+                          rotate: [0, 5, -5, 0],
+                          scale: [1, 1.1, 1]
+                        }}
+                        transition={{ duration: 3, repeat: Infinity }}
+                        className="relative"
+                      >
+                        <div className="bg-gradient-to-br from-purple-600 via-pink-500 to-purple-600 p-6 rounded-full shadow-[0_0_60px_rgba(168,85,247,1)] border-4 border-yellow-400">
+                          <div className="font-display text-6xl font-black text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.9)]">
+                            VS
+                          </div>
+                        </div>
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                          className="absolute inset-0 bg-gradient-to-r from-purple-500/50 to-pink-500/50 blur-2xl -z-10 rounded-full"
+                        />
+                      </motion.div>
                     </motion.div>
 
-                    {/* Opponent Wheel (Right) */}
+                    {/* Opponent Card (Right) */}
                     <motion.div
-                      initial={{ x: 100, opacity: 0, scale: 0.8 }}
-                      animate={{ x: 0, opacity: 1, scale: 1 }}
-                      transition={{ type: "spring", stiffness: 100, delay: 0.2 }}
-                      className="flex flex-col items-center gap-3"
+                      initial={{ x: 200, opacity: 0, rotateY: 90 }}
+                      animate={{ x: 0, opacity: 1, rotateY: 0 }}
+                      transition={{ type: "spring", stiffness: 80, delay: 0.3 }}
+                      className="relative"
                     >
-                      <div className="relative w-48 h-48 overflow-hidden rounded-full border-4 border-primary shadow-[0_0_40px_rgba(168,85,247,0.8)]">
-                        {/* Vertical spinning wheel */}
-                        <div 
-                          className="absolute left-0 right-0"
-                          style={{
-                            transform: `translateY(-${wheelOffset % (OPPONENT_NAMES.length * 140)}px)`,
-                            transition: 'transform 0.05s linear'
-                          }}
-                        >
-                          {/* Render multiple copies for seamless loop */}
-                          {[...Array(3)].map((_, copyIndex) => (
-                            <div key={copyIndex}>
-                              {OPPONENT_NAMES.map((name, index) => {
-                                const globalIndex = copyIndex * OPPONENT_NAMES.length + index;
-                                const isCenter = Math.abs((wheelOffset / 140) - globalIndex) < 0.5;
-                                
-                                return (
-                                  <div
-                                    key={`${copyIndex}-${index}`}
-                                    className={`h-[140px] flex items-center justify-center transition-all duration-150 ${
-                                      isCenter ? 'opacity-100 scale-110' : 'opacity-40 scale-90'
-                                    }`}
-                                  >
-                                    <div className="w-32 h-32 rounded-full overflow-hidden bg-card/80 border-2 border-primary/30 flex items-center justify-center">
-                                      <img 
-                                        src={opponentAvatars} 
-                                        alt={name}
-                                        className="w-full h-full object-cover"
-                                        style={{
-                                          objectPosition: `${(index % 4) * 33.33}% ${Math.floor(index / 4) * 33.33}%`
-                                        }}
-                                      />
-                                    </div>
+                      {/* Ornate frame */}
+                      <div className="relative bg-gradient-to-br from-red-900/50 via-red-800/30 to-red-900/50 p-1 rounded-xl shadow-[0_0_60px_rgba(239,68,68,0.6)] backdrop-blur-sm border-2 border-red-400/50">
+                        <div className="relative bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg p-4">
+                          {/* Avatar wheel with ornate border */}
+                          <div className="relative mb-3">
+                            <motion.div
+                              animate={{ 
+                                boxShadow: [
+                                  "0 0 30px rgba(239,68,68,0.6)",
+                                  "0 0 50px rgba(239,68,68,0.9)",
+                                  "0 0 30px rgba(239,68,68,0.6)",
+                                ]
+                              }}
+                              transition={{ duration: 2, repeat: Infinity }}
+                              className="relative w-56 h-56 rounded-lg overflow-hidden border-4 border-red-400"
+                            >
+                              {/* Vertical spinning wheel */}
+                              <div 
+                                className="absolute left-0 right-0 top-0"
+                                style={{
+                                  transform: `translateY(-${wheelOffset % (OPPONENT_NAMES.length * 224)}px)`,
+                                  transition: 'transform 0.05s linear'
+                                }}
+                              >
+                                {[...Array(3)].map((_, copyIndex) => (
+                                  <div key={copyIndex}>
+                                    {OPPONENT_NAMES.map((name, index) => (
+                                      <div
+                                        key={`${copyIndex}-${index}`}
+                                        className="h-56 flex items-center justify-center"
+                                      >
+                                        <img 
+                                          src={opponentAvatars} 
+                                          alt={name}
+                                          className="w-full h-full object-cover"
+                                          style={{
+                                            objectPosition: `${(index % 3) * 50}% ${Math.floor(index / 3) * 50}%`
+                                          }}
+                                        />
+                                      </div>
+                                    ))}
                                   </div>
-                                );
-                              })}
+                                ))}
+                              </div>
+                            </motion.div>
+                            {/* Corner decorations */}
+                            <div className="absolute -top-2 -left-2 w-4 h-4 border-t-4 border-l-4 border-red-300"></div>
+                            <div className="absolute -top-2 -right-2 w-4 h-4 border-t-4 border-r-4 border-red-300"></div>
+                            <div className="absolute -bottom-2 -left-2 w-4 h-4 border-b-4 border-l-4 border-red-300"></div>
+                            <div className="absolute -bottom-2 -right-2 w-4 h-4 border-b-4 border-r-4 border-red-300"></div>
+                          </div>
+                          
+                          {/* Name plate */}
+                          <div className="bg-gradient-to-r from-red-600 to-red-500 rounded-md py-2 px-4 text-center border-2 border-red-300/50 min-h-[4.5rem] flex flex-col justify-center">
+                            <div className="font-display text-2xl font-bold text-white drop-shadow-lg uppercase">
+                              {selectedOpponent || "???"}
                             </div>
-                          ))}
-                        </div>
-                        
-                        {/* Center indicator overlay */}
-                        <div className="absolute inset-0 pointer-events-none">
-                          <div className="absolute top-1/2 left-0 right-0 h-px bg-primary/50 -translate-y-1/2"></div>
+                            <div className="text-xs text-red-100 font-medium uppercase tracking-wider">
+                              Dark Challenger
+                            </div>
+                          </div>
                         </div>
                       </div>
-                      <div className="font-display text-2xl font-bold text-primary drop-shadow-[0_0_15px_rgba(168,85,247,0.9)] min-h-[2rem]">
-                        {selectedOpponent || "???"}
-                      </div>
+                      
+                      {/* Floating glow effect */}
+                      <motion.div
+                        animate={{ opacity: [0.5, 0.8, 0.5] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                        className="absolute inset-0 bg-red-500/20 blur-3xl -z-10 rounded-xl"
+                      />
                     </motion.div>
                   </div>
 
-                  {/* Progress bar */}
-                  <div className="max-w-2xl w-full mx-auto mt-8">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: "100%" }}
-                      transition={{ duration: 4.5 }}
-                      className="h-2 bg-primary rounded-full shadow-[0_0_20px_rgba(168,85,247,0.8)]"
-                    ></motion.div>
+                  {/* Elegant progress bar */}
+                  <div className="max-w-3xl w-full mx-auto">
+                    <div className="relative">
+                      <div className="h-3 bg-slate-800/50 rounded-full border-2 border-primary/30 overflow-hidden backdrop-blur-sm">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: "100%" }}
+                          transition={{ duration: 4.5, ease: "linear" }}
+                          className="h-full bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 shadow-[0_0_20px_rgba(168,85,247,0.8)] relative overflow-hidden"
+                        >
+                          <motion.div
+                            animate={{ x: ["0%", "100%"] }}
+                            transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                            style={{ width: "30%" }}
+                          />
+                        </motion.div>
+                      </div>
+                      {/* Progress label */}
+                      <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.5 }}
+                        className="text-center mt-3 text-sm font-medium text-muted-foreground"
+                      >
+                        Matching opponent...
+                      </motion.div>
+                    </div>
                   </div>
                 </motion.div>
               )}
