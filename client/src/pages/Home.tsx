@@ -775,9 +775,9 @@ export default function Home() {
                           </div>
                           
                           {/* Name plate */}
-                          <div className="bg-gradient-to-r from-red-600 to-red-500 rounded-md py-2 px-4 text-center border-2 border-red-300/50">
+                          <div className="w-56 bg-gradient-to-r from-red-600 to-red-500 rounded-md py-2 px-4 text-center border-2 border-red-300/50">
                             <motion.div 
-                              className="font-display text-2xl font-bold text-white drop-shadow-lg uppercase"
+                              className="font-display text-2xl font-bold text-white drop-shadow-lg uppercase truncate"
                               animate={{ opacity: opponentRevealed ? 1 : 0.3 }}
                             >
                               {opponentRevealed ? OPPONENT_NAME : "???"}
