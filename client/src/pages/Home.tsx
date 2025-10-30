@@ -22,7 +22,7 @@ import deck2 from "@assets/deck 2_1761669201158.png";
 import deck3 from "@assets/deck 3_1761669203227.png";
 import woodenBackground from "@assets/background_1761669193656.jpg";
 import playerAvatar from "@assets/generated_images/Player_hero_portrait_fantasy_1a9202d7.png";
-import opponentAvatars from "@assets/generated_images/Opponent_villain_portraits_collection_977e0dd7.png";
+import opponentAvatar from "@assets/generated_images/Dark_sorcerer_opponent_portrait_524ebc46.png";
 
 type GameState = "setup" | "searching" | "battle" | "victory";
 
@@ -53,24 +53,8 @@ const DECKS: Deck[] = [
 const BET_AMOUNTS = [5, 10, 25, 50, 100, 250];
 const generatePower = () => Math.floor(Math.random() * 100) + 1;
 
-// Fantasy opponent names for searching animation
-const OPPONENT_NAMES = [
-  "Shadow Wizard",
-  "Mystic Knight",
-  "Dark Sorcerer",
-  "Storm Mage",
-  "Fire Warlock",
-  "Ice Queen",
-  "Thunder Lord",
-  "Chaos Druid",
-  "Arcane Master",
-  "Rune Keeper",
-  "Crystal Sage",
-  "Void Walker",
-  "Phoenix Rider",
-  "Dragon Tamer",
-  "Soul Reaper"
-];
+// Single opponent for searching animation
+const OPPONENT_NAME = "Shadow Sorcerer";
 
 export default function Home() {
   const [gameState, setGameState] = useState<GameState>("setup");
@@ -89,8 +73,7 @@ export default function Home() {
   const [cardsRevealed, setCardsRevealed] = useState(false);
   const [showWinAnimation, setShowWinAnimation] = useState(false);
   const [lastRoundEarnings, setLastRoundEarnings] = useState(0);
-  const [selectedOpponent, setSelectedOpponent] = useState<string>("");
-  const [wheelOffset, setWheelOffset] = useState(0);
+  const [opponentRevealed, setOpponentRevealed] = useState(false);
 
   // Custom image states (persisted)
   const [customLogo, setCustomLogo] = useState<string | null>(null);
@@ -134,46 +117,32 @@ export default function Home() {
     if (savedBackground) setCustomBackground(savedBackground);
   }, []);
 
-  // Opponent spinning wheel animation when searching - FPS independent
+  // Opponent reveal animation when searching
   useEffect(() => {
     if (gameState === "searching") {
-      let animationId: number;
-      const totalDuration = 2500; // Total animation time in ms
-      const startTime = performance.now();
-      const totalDistance = 3000; // Total pixels to travel
+      // Reveal opponent after 2.5 seconds
+      const revealTimer = setTimeout(() => {
+        setOpponentRevealed(true);
+      }, 2500);
       
-      const animateWheel = (currentTime: number) => {
-        const elapsed = currentTime - startTime;
-        const progress = Math.min(elapsed / totalDuration, 1);
-        
-        // Ease out cubic for deceleration
-        const easeOut = 1 - Math.pow(1 - progress, 3);
-        
-        // Calculate offset based on time, not frames (FPS independent)
-        const currentOffset = totalDistance * easeOut;
-        setWheelOffset(currentOffset);
-        
-        // Update selected opponent based on wheel position
-        const itemHeight = 224; // Height of each opponent slot (56px card height × 4)
-        const currentIndex = Math.floor(currentOffset / itemHeight) % OPPONENT_NAMES.length;
-        setSelectedOpponent(OPPONENT_NAMES[currentIndex]);
-        
-        // Continue animation if not done
-        if (progress < 1) {
-          animationId = requestAnimationFrame(animateWheel);
-        }
-      };
-      
-      // Start the animation
-      animationId = requestAnimationFrame(animateWheel);
+      // Transition to battle after 4.5 seconds total
+      const battleTimer = setTimeout(() => {
+        setCurrentRound(1);
+        setPlayerWins(0);
+        setOpponentWins(0);
+        setCreditsWon(0);
+        setRoundResults([]);
+        startNewRound();
+        setGameState("battle");
+      }, 4500);
       
       return () => {
-        if (animationId) cancelAnimationFrame(animationId);
+        clearTimeout(revealTimer);
+        clearTimeout(battleTimer);
       };
     } else {
       // Reset when not searching
-      setWheelOffset(0);
-      setSelectedOpponent("");
+      setOpponentRevealed(false);
     }
   }, [gameState]);
 
@@ -248,17 +217,7 @@ export default function Home() {
     if (selectedDeck && currentBet > 0 && currentBet <= credits) {
       setCredits(credits - currentBet);
       setGameState("searching");
-      
-      // Wheel spins for 2500ms, then show matched opponent for 2000ms before battle
-      setTimeout(() => {
-        setGameState("battle");
-        setCurrentRound(1);
-        setPlayerWins(0);
-        setOpponentWins(0);
-        setCreditsWon(0);
-        setRoundResults([]);
-        startNewRound();
-      }, 4500);
+      // Note: Transition to battle is handled by searching useEffect after 4.5s
     }
   };
 
@@ -793,39 +752,18 @@ export default function Home() {
                                   "0 0 30px rgba(239,68,68,0.6)",
                                   "0 0 50px rgba(239,68,68,0.9)",
                                   "0 0 30px rgba(239,68,68,0.6)",
-                                ]
+                                ],
+                                scale: opponentRevealed ? 1 : 0.95,
+                                opacity: opponentRevealed ? 1 : 0.3
                               }}
                               transition={{ duration: 2, repeat: Infinity }}
                               className="relative w-56 h-56 rounded-lg overflow-hidden border-4 border-red-400"
                             >
-                              {/* Vertical spinning wheel */}
-                              <div 
-                                className="absolute left-0 right-0 top-0"
-                                style={{
-                                  transform: `translateY(-${wheelOffset % (OPPONENT_NAMES.length * 224)}px)`,
-                                  transition: 'transform 0.05s linear'
-                                }}
-                              >
-                                {[...Array(3)].map((_, copyIndex) => (
-                                  <div key={copyIndex}>
-                                    {OPPONENT_NAMES.map((name, index) => (
-                                      <div
-                                        key={`${copyIndex}-${index}`}
-                                        className="h-56 flex items-center justify-center"
-                                      >
-                                        <img 
-                                          src={opponentAvatars} 
-                                          alt={name}
-                                          className="w-full h-full object-cover"
-                                          style={{
-                                            objectPosition: `${(index % 3) * 50}% ${Math.floor(index / 3) * 50}%`
-                                          }}
-                                        />
-                                      </div>
-                                    ))}
-                                  </div>
-                                ))}
-                              </div>
+                              <img 
+                                src={opponentAvatar} 
+                                alt="Shadow Sorcerer"
+                                className="w-full h-full object-cover"
+                              />
                             </motion.div>
                             {/* Corner decorations */}
                             <div className="absolute -top-2 -left-2 w-4 h-4 border-t-4 border-l-4 border-red-300"></div>
@@ -836,9 +774,12 @@ export default function Home() {
                           
                           {/* Name plate */}
                           <div className="bg-gradient-to-r from-red-600 to-red-500 rounded-md py-2 px-4 text-center border-2 border-red-300/50 min-h-[4.5rem] flex flex-col justify-center">
-                            <div className="font-display text-2xl font-bold text-white drop-shadow-lg uppercase">
-                              {selectedOpponent || "???"}
-                            </div>
+                            <motion.div 
+                              className="font-display text-2xl font-bold text-white drop-shadow-lg uppercase"
+                              animate={{ opacity: opponentRevealed ? 1 : 0.3 }}
+                            >
+                              {opponentRevealed ? OPPONENT_NAME : "???"}
+                            </motion.div>
                             <div className="text-xs text-red-100 font-medium uppercase tracking-wider">
                               Dark Challenger
                             </div>
