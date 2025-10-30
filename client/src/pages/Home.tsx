@@ -744,7 +744,7 @@ export default function Home() {
                       {/* Ornate frame */}
                       <div className="relative bg-gradient-to-br from-red-900/50 via-red-800/30 to-red-900/50 p-1 rounded-xl shadow-[0_0_60px_rgba(239,68,68,0.6)] backdrop-blur-sm border-2 border-red-400/50">
                         <div className="relative bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg p-4">
-                          {/* Avatar wheel with ornate border */}
+                          {/* Avatar with ornate border */}
                           <div className="relative mb-3">
                             <motion.div
                               animate={{ 
@@ -773,7 +773,7 @@ export default function Home() {
                           </div>
                           
                           {/* Name plate */}
-                          <div className="bg-gradient-to-r from-red-600 to-red-500 rounded-md py-2 px-4 text-center border-2 border-red-300/50 min-h-[4.5rem] flex flex-col justify-center">
+                          <div className="bg-gradient-to-r from-red-600 to-red-500 rounded-md py-2 px-4 text-center border-2 border-red-300/50">
                             <motion.div 
                               className="font-display text-2xl font-bold text-white drop-shadow-lg uppercase"
                               animate={{ opacity: opponentRevealed ? 1 : 0.3 }}
