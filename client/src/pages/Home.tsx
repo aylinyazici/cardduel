@@ -746,17 +746,7 @@ export default function Home() {
                         <div className="relative bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg p-4">
                           {/* Avatar with ornate border */}
                           <div className="relative mb-3">
-                            <motion.div
-                              animate={{ 
-                                boxShadow: [
-                                  "0 0 30px rgba(239,68,68,0.6)",
-                                  "0 0 50px rgba(239,68,68,0.9)",
-                                  "0 0 30px rgba(239,68,68,0.6)",
-                                ]
-                              }}
-                              transition={{ duration: 2, repeat: Infinity }}
-                              className="relative w-56 h-56 rounded-lg overflow-hidden border-4 border-red-400"
-                            >
+                            <div className="relative w-56 h-56 rounded-lg overflow-hidden border-4 border-red-400 shadow-[0_0_40px_rgba(239,68,68,0.7)]">
                               <motion.img 
                                 src={opponentAvatar} 
                                 alt="Shadow Sorcerer"
@@ -767,7 +757,7 @@ export default function Home() {
                                 }}
                                 transition={{ duration: 0.5 }}
                               />
-                            </motion.div>
+                            </div>
                             {/* Corner decorations */}
                             <div className="absolute -top-2 -left-2 w-4 h-4 border-t-4 border-l-4 border-red-300"></div>
                             <div className="absolute -top-2 -right-2 w-4 h-4 border-t-4 border-r-4 border-red-300"></div>
