@@ -746,18 +746,27 @@ export default function Home() {
                         <div className="relative bg-gradient-to-br from-slate-900 to-slate-800 rounded-lg p-4">
                           {/* Avatar with ornate border */}
                           <div className="relative mb-3">
-                            <div className="relative w-56 h-56 rounded-lg overflow-hidden border-4 border-red-400 shadow-[0_0_40px_rgba(239,68,68,0.7)]">
+                            <motion.div
+                              animate={{ 
+                                boxShadow: [
+                                  "0 0 30px rgba(239,68,68,0.6)",
+                                  "0 0 50px rgba(239,68,68,0.9)",
+                                  "0 0 30px rgba(239,68,68,0.6)",
+                                ]
+                              }}
+                              transition={{ duration: 2, repeat: Infinity }}
+                              className="w-56 h-56 rounded-lg overflow-hidden border-4 border-red-400"
+                            >
                               <motion.img 
                                 src={opponentAvatar} 
                                 alt="Shadow Sorcerer"
                                 className="w-full h-full object-cover"
                                 animate={{
-                                  opacity: opponentRevealed ? 1 : 0.3,
-                                  filter: opponentRevealed ? "brightness(1)" : "brightness(0.5)"
+                                  opacity: opponentRevealed ? 1 : 0.3
                                 }}
                                 transition={{ duration: 0.5 }}
                               />
-                            </div>
+                            </motion.div>
                             {/* Corner decorations */}
                             <div className="absolute -top-2 -left-2 w-4 h-4 border-t-4 border-l-4 border-red-300"></div>
                             <div className="absolute -top-2 -right-2 w-4 h-4 border-t-4 border-r-4 border-red-300"></div>
