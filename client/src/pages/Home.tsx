@@ -752,17 +752,20 @@ export default function Home() {
                                   "0 0 30px rgba(239,68,68,0.6)",
                                   "0 0 50px rgba(239,68,68,0.9)",
                                   "0 0 30px rgba(239,68,68,0.6)",
-                                ],
-                                scale: opponentRevealed ? 1 : 0.95,
-                                opacity: opponentRevealed ? 1 : 0.3
+                                ]
                               }}
                               transition={{ duration: 2, repeat: Infinity }}
                               className="relative w-56 h-56 rounded-lg overflow-hidden border-4 border-red-400"
                             >
-                              <img 
+                              <motion.img 
                                 src={opponentAvatar} 
                                 alt="Shadow Sorcerer"
                                 className="w-full h-full object-cover"
+                                animate={{
+                                  opacity: opponentRevealed ? 1 : 0.3,
+                                  filter: opponentRevealed ? "brightness(1)" : "brightness(0.5)"
+                                }}
+                                transition={{ duration: 0.5 }}
                               />
                             </motion.div>
                             {/* Corner decorations */}
