@@ -22,7 +22,7 @@ import deck2 from "@assets/deck 2_1761669201158.png";
 import deck3 from "@assets/deck 3_1761669203227.png";
 import woodenBackground from "@assets/background_1761669193656.jpg";
 import playerAvatar from "@assets/generated_images/Player_hero_portrait_fantasy_1a9202d7.png";
-import opponentAvatar from "@assets/generated_images/Dark_sorcerer_opponent_portrait_524ebc46.png";
+import opponentAvatar from "@assets/generated_images/Square_opponent_sorcerer_portrait_7255cac5.png";
 
 type GameState = "setup" | "searching" | "battle" | "victory";
 
